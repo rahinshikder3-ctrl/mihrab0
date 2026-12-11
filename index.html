@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mihrab — মিহরাব | ইসলামিক অ্যাপ প্রোটোটাইপ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #EFECE6;
+      --bg-app: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2EFE9;
+      --primary: #3D6B59;
+      --primary-deep: #2B4F41;
+      --gold: #C4A46B;
+      --gold-soft: rgba(196, 164, 107, 0.16);
+      --text-main: #1C2621;
+      --text-muted: #5F6F67;
+      --border-color: #E7E2D8;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    html.dark {
+      --bg-outer: #0B100E;
+      --bg-app: #121A17;
+      --bg-card: #1B2622;
+      --bg-subtle: #22302B;
+      --primary: #3D6B59;
+      --primary-deep: #264538;
+      --gold: #D1B27A;
+      --gold-soft: rgba(209, 178, 122, 0.16);
+      --text-main: #EAE6DF;
+      --text-muted: #9BA9A2;
+      --border-color: #2A3A34;
+      --nav-bg: rgba(22, 31, 28, 0.96);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-arabic {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      line-height: 2.1;
+    }
+
+    .font-arabic.indopak {
+      letter-spacing: 0.02em;
+      line-height: 2.25;
+    }
+
+    .app-shell {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      border-color: var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, #3D6B59 0%, #27473B 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    html.dark .nav-btn.active {
+      color: var(--gold);
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 5px;
+    }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(61, 107, 89, 0.28);
+      border-radius: 999px;
+    }
+
+    @keyframes waveBounce {
+      0%, 100% { height: 6px; }
+      50% { height: 20px; }
+    }
+    .wave-bar.playing {
+      animation: waveBounce 0.75s ease-in-out infinite;
+    }
+
+    .toast-enter {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast-exit {
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+  <meta name="theme-color" content="#3D6B59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="মিহরাব" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4 md:p-6">
+  <!-- Main Responsive Mobile Prototype Frame -->
+  <div id="appShell" class="app-shell w-full sm:max-w-[430px] h-screen sm:h-[850px] sm:max-h-[94vh] sm:rounded-[34px] sm:border sm:shadow-2xl flex flex-col overflow-hidden relative">
+
+    <!-- Top App Bar -->
+    <header class="px-4 pt-3.5 pb-3 flex items-center justify-between border-b shrink-0" style="border-color: var(--border-color);">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm" style="background: linear-gradient(135deg, #3D6B59, #2A4C3F);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3C8.5 6.2 6 9.3 6 13.5V20H18V13.5C18 9.3 15.5 6.2 12 3Z" stroke="#E5CE9E" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 8.2C10.5 9.8 9.5 11.4 9.5 13.5V20H14.5V13.5C14.5 11.4 13.5 9.8 12 8.2Z" fill="#E5CE9E" fill-opacity="0.35"/>
+            <circle cx="12" cy="12.5" r="1.2" fill="#E5CE9E"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="brandTitle" class="text-[17px] font-bold leading-tight tracking-tight">মিহরাব</h1>
+          <p id="brandSubtitle" class="text-[11px] text-muted leading-tight">ঢাকা, বাংলাদেশ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="langToggleBtn" type="button" class="px-2.5 py-1.5 rounded-full text-xs font-semibold surface-subtle transition hover:opacity-90" aria-label="Switch Language">
+          EN
+        </button>
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full surface-subtle flex items-center justify-center transition hover:opacity-90" aria-label="Toggle Dark Mode">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main id="mainContent" class="scroll-area flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-4">
+      <!-- Dynamic view rendered by JS -->
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-exit fixed sm:absolute bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-medium text-white shadow-lg transition-all duration-200 whitespace-nowrap" style="background-color: #264538;">
+      কপি করা হয়েছে
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav absolute bottom-0 inset-x-0 px-2 pt-2 pb-2.5 grid grid-cols-5 gap-1 z-30" aria-label="Primary Navigation">
+      <button data-tab="home" type="button" class="nav-btn active flex flex-col items-center justify-center py-1 rounded-xl transition">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+        <span data-i18n="nav_home" class="text-[11px] font-medium">হোম</span>
+      </button>
+      <button data-tab="quran" type="button" class="nav-btn text-muted flex flex-col items-center justify-center py-1 rounded-xl transition">
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span data-i18n="nav_quran" class="text-[11px] font-medium">কুরআন</span>
+      </button>
+      <button data-tab="dua" type="button" class="nav-btn text-muted flex flex-col items-center justify-center py-1 rounded-xl transition">
+        <i data-lucide="heart-handshake" class="w-5 h-5 mb-0.5"></i>
+        <span data-i18n="nav_dua" class="text-[11px] font-medium">দোয়া</span>
+      </button>
+      <button data-tab="ibadah" type="button" class="nav-btn text-muted flex flex-col items-center justify-center py-1 rounded-xl transition">
+        <i data-lucide="moon-star" class="w-5 h-5 mb-0.5"></i>
+        <span data-i18n="nav_ibadah" class="text-[11px] font-medium">ইবাদত</span>
+      </button>
+      <button data-tab="more" type="button" class="nav-btn text-muted flex flex-col items-center justify-center py-1 rounded-xl transition">
+        <i data-lucide="grid-2x2" class="w-5 h-5 mb-0.5"></i>
+        <span data-i18n="nav_more" class="text-[11px] font-medium">আরও</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // ===================== TRANSLATIONS & DATA =====================
+    const I18N = {
+      bn: {
+        brand: 'মিহরাব',
+        location: 'ঢাকা, বাংলাদেশ',
+        next_prayer: 'পরবর্তী ওয়াক্ত',
+        remaining: 'বাকি',
+        sehri: 'সেহরি শেষ',
+        iftar: 'ইফতার',
+        quick_qibla: 'কিবলা',
+        quick_tasbih: 'তসবিহ',
+        quick_zakat: 'যাকাত',
+        quick_mosque: 'মসজিদ',
+        quick_calendar: 'ক্যালেন্ডার',
+        daily_ayah: 'আজকের আয়াত',
+        next_ayah: 'অন্য আয়াত',
+        copied: 'কপি করা হয়েছে',
+        bookmarked: 'বুকমার্ক যুক্ত হয়েছে',
+        unbookmarked: 'বুকমার্ক সরানো হয়েছে',
+        today_ibadah: 'আজকের আমল অগ্রগতি',
+        view_tracker: 'ট্র্যাকার দেখুন',
+        nav_home: 'হোম',
+        nav_quran: 'কুরআন',
+        nav_dua: 'দোয়া',
+        nav_ibadah: 'ইবাদত',
+        nav_more: 'আরও',
+        quran_title: 'আল-কুরআন',
+        quran_search: 'সূরার নাম বা নম্বর লিখুন (যেমন: ফাতিহা, ইয়াসিন, ১১২)...',
+        all_surahs: 'সব সূরা',
+        bookmarks_only: 'বুকমার্ক',
+        verses: 'আয়াত',
+        back: 'ফিরে যান',
+        script_indopak: 'Indo-Pak',
+        script_uthmani: 'Uthmani',
+        pronunciation_label: 'উচ্চারণ',
+        reciter: 'মিশারী রশিদ আল-আফাসী',
+        audio_loading: 'তেলাওয়াত লোড হচ্ছে...',
+        audio_playing: 'তেলাওয়াত চলছে',
+        audio_paused: 'তেলাওয়াত শুনতে প্লে চাপুন',
+        audio_error: 'অডিও লোড করা যায়নি (ইন্টারনেট সংযোগ চেক করুন)',
+        tab_duas: 'মাসনুন দোয়া',
+        tab_hadith: 'সহিহ হাদিস',
+        dua_search: 'দোয়া বা হাদিস খুঁজুন...',
+        cat_all: 'সব',
+        cat_morning: 'সকাল-সন্ধ্যা',
+        cat_daily: 'দৈনন্দিন',
+        cat_akhlaq: 'আখলাক',
+        cat_prayer: 'নামাজ',
+        ibadah_tasbih: 'তসবিহ',
+        ibadah_qibla: 'কিবলা',
+        ibadah_tracker: 'আমল ট্র্যাকার',
+        tap_to_count: 'জিকির গণনা করুন',
+        target: 'লক্ষ্য',
+        cycles: 'সম্পন্ন চক্র',
+        reset: 'রিসেট',
+        sound_on: 'শব্দ চালু',
+        sound_off: 'নীরব',
+        qibla_title: 'কিবলা কম্পাস',
+        qibla_dir: 'ঢাকা থেকে কিবলার দিক: ২৭৭° পশ্চিম-উত্তর-পশ্চিম',
+        qibla_aligned: 'সঠিক কিবলা বরাবর আছে!',
+        qibla_turn: 'ফোন ঘুরিয়ে কিবলা মিলিয়ে নিন',
+        qibla_sim: 'ফোন ঘোরানোর সিমুলেশন',
+        weekly_consistency: 'সাপ্তাহিক ধারাবাহিকতা',
+        add_habit_placeholder: 'নতুন আমল যোগ করুন (যেমন: তাহাজ্জুদ)...',
+        add_btn: 'যোগ করুন',
+        more_tools: 'টুলস ও ক্যালেন্ডার',
+        more_tab_cal: 'ক্যালেন্ডার',
+        more_tab_zakat: 'যাকাত',
+        more_tab_mosque: 'মসজিদ',
+        cal_title: 'বাংলা, আরবি ও ইংরেজি ক্যালেন্ডার',
+        cal_today_btn: 'আজ',
+        cal_eng: 'ইংরেজি',
+        cal_bn: 'বাংলা',
+        cal_ar: 'আরবি (হিজরি)',
+        cal_selected: 'নির্বাচিত তারিখের বিস্তারিত',
+        zakat_title: 'যাকাত ক্যালকুলেটর',
+        zakat_cash: 'নগদ টাকা ও ব্যাংক ব্যালেন্স (৳)',
+        zakat_gold: 'স্বর্ণ ও রৌপ্যের বাজারমূল্য (৳)',
+        zakat_biz: 'ব্যবসায়িক পণ্য ও সঞ্চয় (৳)',
+        zakat_debt: 'তাৎক্ষণিক ঋণ / দেনা (৳)',
+        zakat_net: 'মোট যাকাতযোগ্য সম্পদ',
+        zakat_nisab: 'নিসাব সীমা (আনুমানিক রৌপ্য ভিত্তিক)',
+        zakat_due: 'প্রদেয় যাকাত (২.৫%)',
+        zakat_eligible: 'যাকাত ফরজ হয়েছে',
+        zakat_not_eligible: 'নিসাব পূর্ণ হয়নি (যাকাত ফরজ নয়)',
+        mosque_title: 'নিকটস্থ মসজিদ',
+        mosque_all: 'সব',
+        mosque_women: 'মহিলাদের ব্যবস্থা',
+        hijri_events: 'আসন্ন ইসলামিক দিন',
+        adhan_alert: 'আজান নোটিফিকেশন',
+        adhan_on: 'আজান অ্যালার্ম চালু করা হয়েছে',
+        adhan_off: 'আজান অ্যালার্ম বন্ধ করা হয়েছে',
+        no_results: 'কোনো ফলাফল পাওয়া যায়নি'
+      },
+      en: {
+        brand: 'Mihrab',
+        location: 'Dhaka, Bangladesh',
+        next_prayer: 'Next Prayer',
+        remaining: 'left',
+        sehri: 'Sehri Ends',
+        iftar: 'Iftar',
+        quick_qibla: 'Qibla',
+        quick_tasbih: 'Tasbih',
+        quick_zakat: 'Zakat',
+        quick_mosque: 'Mosque',
+        quick_calendar: 'Calendar',
+        daily_ayah: 'Daily Ayah',
+        next_ayah: 'Next Ayah',
+        copied: 'Copied to clipboard',
+        bookmarked: 'Bookmark added',
+        unbookmarked: 'Bookmark removed',
+        today_ibadah: "Today's Ibadah Progress",
+        view_tracker: 'Open Tracker',
+        nav_home: 'Home',
+        nav_quran: 'Quran',
+        nav_dua: 'Dua',
+        nav_ibadah: 'Ibadah',
+        nav_more: 'More',
+        quran_title: 'Al-Quran',
+        quran_search: 'Search Surah name or number (e.g. Fatiha, Yasin, 112)...',
+        all_surahs: 'All Surahs',
+        bookmarks_only: 'Bookmarks',
+        verses: 'Verses',
+        back: 'Back',
+        script_indopak: 'Indo-Pak',
+        script_uthmani: 'Uthmani',
+        pronunciation_label: 'Bangla Pron.',
+        reciter: 'Mishary Rashid Alafasy',
+        audio_loading: 'Loading recitation...',
+        audio_playing: 'Playing recitation',
+        audio_paused: 'Tap Play to listen',
+        audio_error: 'Could not load audio (check internet connection)',
+        tab_duas: 'Masnoon Dua',
+        tab_hadith: 'Sahih Hadith',
+        dua_search: 'Search Dua or Hadith...',
+        cat_all: 'All',
+        cat_morning: 'Morning & Evening',
+        cat_daily: 'Daily',
+        cat_akhlaq: 'Character',
+        cat_prayer: 'Prayer',
+        ibadah_tasbih: 'Tasbih',
+        ibadah_qibla: 'Qibla',
+        ibadah_tracker: 'Tracker',
+        tap_to_count: 'Tap to Count',
+        target: 'Goal',
+        cycles: 'Cycles Done',
+        reset: 'Reset',
+        sound_on: 'Sound On',
+        sound_off: 'Muted',
+        qibla_title: 'Qibla Compass',
+        qibla_dir: 'From Dhaka: 277° WNW toward Makkah',
+        qibla_aligned: 'Aligned with Qibla!',
+        qibla_turn: 'Rotate phone to align with Kaaba',
+        qibla_sim: 'Simulate Device Rotation',
+        weekly_consistency: 'Weekly Consistency',
+        add_habit_placeholder: 'Add a habit (e.g., Tahajjud)...',
+        add_btn: 'Add',
+        more_tools: 'Tools & Calendar',
+        more_tab_cal: 'Calendar',
+        more_tab_zakat: 'Zakat',
+        more_tab_mosque: 'Mosque',
+        cal_title: 'Bangla, Arabic & English Calendar',
+        cal_today_btn: 'Today',
+        cal_eng: 'English',
+        cal_bn: 'Bangla',
+        cal_ar: 'Arabic (Hijri)',
+        cal_selected: 'Selected Date Details',
+        zakat_title: 'Zakat Calculator',
+        zakat_cash: 'Cash & Bank Savings (৳)',
+        zakat_gold: 'Gold & Silver Value (৳)',
+        zakat_biz: 'Business Assets & Investments (৳)',
+        zakat_debt: 'Immediate Debts / Liabilities (৳)',
+        zakat_net: 'Net Zakatable Wealth',
+        zakat_nisab: 'Nisab Threshold (Approx. Silver)',
+        zakat_due: 'Zakat Payable (2.5%)',
+        zakat_eligible: 'Zakat is Obligatory',
+        zakat_not_eligible: 'Below Nisab (Not Obligatory)',
+        mosque_title: 'Nearby Mosques',
+        mosque_all: 'All',
+        mosque_women: 'Women Section',
+        hijri_events: 'Upcoming Islamic Dates',
+        adhan_alert: 'Adhan Notifications',
+        adhan_on: 'Adhan alert enabled',
+        adhan_off: 'Adhan alert muted',
+        no_results: 'No results found'
+      }
+    };
+
+    const PRAYERS = [
+      { id: 'fajr', bn: 'ফজর', en: 'Fajr', time: '05:10 AM', hour: 5, min: 10 },
+      { id: 'dhuhr', bn: 'যোহর', en: 'Dhuhr', time: '11:55 AM', hour: 11, min: 55 },
+      { id: 'asr', bn: 'আসর', en: 'Asr', time: '03:38 PM', hour: 15, min: 38 },
+      { id: 'maghrib', bn: 'মাগরিব', en: 'Maghrib', time: '05:14 PM', hour: 17, min: 14 },
+      { id: 'isha', bn: 'এশা', en: 'Isha', time: '06:34 PM', hour: 18, min: 34 }
+    ];
+
+    const DAILY_AYAHS = [
+      {
+        id: 'a1',
+        ar: 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',
+        pron: 'ফাযকুরূনী আযকুরকুম ওয়াশকুরূ লী ওয়া লা- তাকফুরূন।',
+        bn: '“অতএব তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব। আর আমার কৃতজ্ঞতা প্রকাশ করো এবং অকৃতজ্ঞ হয়ো না।”',
+        en: '“So remember Me; I will remember you. And be grateful to Me and do not deny Me.”',
+        ref_bn: 'সূরা আল-বাকারা ২:১৫২',
+        ref_en: 'Surah Al-Baqarah 2:152'
+      },
+      {
+        id: 'a2',
+        ar: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+        pron: 'ফা ইন্না মা‘আল উসরি ইউসরা-। ইন্না মা‘আল উসরি ইউসরা-।',
+        bn: '“নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে। অবশ্যই কষ্টের সাথেই স্বস্তি রয়েছে।”',
+        en: '“For indeed, with hardship comes ease. Indeed, with hardship comes ease.”',
+        ref_bn: 'সূরা আশ-শারহ ৯৪:৫-৬',
+        ref_en: 'Surah Ash-Sharh 94:5-6'
+      },
+      {
+        id: 'a3',
+        ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
+        pron: 'আলা- বিযিকরিল্লা-হি তাতমাইন্নুল কুলূব।',
+        bn: '“জেনে রেখো, আল্লাহর স্মরণেই অন্তর প্রশান্তি লাভ করে।”',
+        en: '“Unquestionably, by the remembrance of Allah hearts are assured.”',
+        ref_bn: 'সূরা আর-রাদ ১৩:২৮',
+        ref_en: 'Surah Ar-Ra’d 13:28'
+      }
+    ];
+
+    // Complete 114 Surahs Catalog (Full Holy Quran)
+    const ALL_SURAHS = [
+      [1,"الفاتحة","আল-ফাতিহা","Al-Fatihah","মাক্কী","Meccan",7],
+      [2,"البقرة","আল-বাকারা","Al-Baqarah","মাদানী","Medinan",286],
+      [3,"آل عمران","আলে ইমরান","Aal-E-Imran","মাদানী","Medinan",200],
+      [4,"النساء","আন-নিসা","An-Nisa","মাদানী","Medinan",176],
+      [5,"المائدة","আল-মায়িদাহ","Al-Maidah","মাদানী","Medinan",120],
+      [6,"الأنعام","আল-আনআম","Al-An'am","মাক্কী","Meccan",165],
+      [7,"الأعراف","আল-আরাফ","Al-A'raf","মাক্কী","Meccan",206],
+      [8,"الأنفال","আল-আনফাল","Al-Anfal","মাদানী","Medinan",75],
+      [9,"التوبة","আত-তাওবাহ","At-Tawbah","মাদানী","Medinan",129],
+      [10,"يونس","ইউনুস","Yunus","মাক্কী","Meccan",109],
+      [11,"هود","হুদ","Hud","মাক্কী","Meccan",123],
+      [12,"يوسف","ইউসুফ","Yusuf","মাক্কী","Meccan",111],
+      [13,"الرعد","আর-রাদ","Ar-Ra'd","মাদানী","Medinan",43],
+      [14,"إبراهيم","ইবরাহীম","Ibrahim","মাক্কী","Meccan",52],
+      [15,"الحجر","আল-হিজর","Al-Hijr","মাক্কী","Meccan",99],
+      [16,"النحل","আন-নাহল","An-Nahl","মাক্কী","Meccan",128],
+      [17,"الإسراء","আল-ইসরা (বনী ইসরাঈল)","Al-Isra","মাক্কী","Meccan",111],
+      [18,"الكهف","আল-কাহফ","Al-Kahf","মাক্কী","Meccan",110],
+      [19,"مريم","মারইয়াম","Maryam","মাক্কী","Meccan",98],
+      [20,"طه","ত্বোয়া-হা","Ta-Ha","মাক্কী","Meccan",135],
+      [21,"الأنبياء","আল-আম্বিয়া","Al-Anbiya","মাক্কী","Meccan",112],
+      [22,"الحج","আল-হাজ্জ","Al-Hajj","মাদানী","Medinan",78],
+      [23,"المؤمنون","আল-মুমিনুন","Al-Mu'minun","মাক্কী","Meccan",118],
+      [24,"النور","আন-নূর","An-Nur","মাদানী","Medinan",64],
+      [25,"الفرقان","আল-ফুরকান","Al-Furqan","মাক্কী","Meccan",77],
+      [26,"الشعراء","আশ-শুআরা","Ash-Shu'ara","মাক্কী","Meccan",227],
+      [27,"النمل","আন-নামল","An-Naml","মাক্কী","Meccan",93],
+      [28,"القصص","আল-কাসাস","Al-Qasas","মাক্কী","Meccan",88],
+      [29,"العنكبوت","আল-আনকাবুত","Al-Ankabut","মাক্কী","Meccan",69],
+      [30,"الروم","আর-রূম","Ar-Rum","মাক্কী","Meccan",60],
+      [31,"لقمان","লুকমান","Luqman","মাক্কী","Meccan",34],
+      [32,"السجدة","আস-সাজদাহ","As-Sajdah","মাক্কী","Meccan",30],
+      [33,"الأحزاب","আল-আহযাব","Al-Ahzab","মাদানী","Medinan",73],
+      [34,"سبأ","সাবা","Saba","মাক্কী","Meccan",54],
+      [35,"فاطر","ফাতির","Fatir","মাক্কী","Meccan",45],
+      [36,"يس","ইয়াসিন","Ya-Sin","মাক্কী","Meccan",83],
+      [37,"الصافات","আস-সাফফাত","As-Saffat","মাক্কী","Meccan",182],
+      [38,"ص","সোয়াদ","Sad","মাক্কী","Meccan",88],
+      [39,"الزمر","আয-যুমার","Az-Zumar","মাক্কী","Meccan",75],
+      [40,"غافر","গাফির (আল-মুমিন)","Ghafir","মাক্কী","Meccan",85],
+      [41,"فصلت","ফুসসিলাত (হা-মীম সাজদাহ)","Fussilat","মাক্কী","Meccan",54],
+      [42,"الشورى","আশ-শূরা","Ash-Shura","মাক্কী","Meccan",53],
+      [43,"الزخرف","আয-যুখরুফ","Az-Zukhruf","মাক্কী","Meccan",89],
+      [44,"الدخان","আদ-দুখান","Ad-Dukhan","মাক্কী","Meccan",59],
+      [45,"الجاثية","আল-জাসিয়াহ","Al-Jathiyah","মাক্কী","Meccan",37],
+      [46,"الأحقاف","আল-আহকাফ","Al-Ahqaf","মাক্কী","Meccan",35],
+      [47,"محمد","মুহাম্মাদ","Muhammad","মাদানী","Medinan",38],
+      [48,"الفتح","আল-ফাতহ","Al-Fath","মাদানী","Medinan",29],
+      [49,"الحجرات","আল-হুজুরাত","Al-Hujurat","মাদানী","Medinan",18],
+      [50,"ق","ক্বাফ","Qaf","মাক্কী","Meccan",45],
+      [51,"الذاريات","আয-যারিয়াত","Adh-Dhariyat","মাক্কী","Meccan",60],
+      [52,"الطور","আত-তূর","At-Tur","মাক্কী","Meccan",49],
+      [53,"النجم","আন-নাজম","An-Najm","মাক্কী","Meccan",62],
+      [54,"القمر","আল-কামার","Al-Qamar","মাক্কী","Meccan",55],
+      [55,"الرحمن","আর-রহমান","Ar-Rahman","মাদানী","Medinan",78],
+      [56,"الواقعة","আল-ওয়াকিয়াহ","Al-Waqi'ah","মাক্কী","Meccan",96],
+      [57,"الحديد","আল-হাদীদ","Al-Hadid","মাদানী","Medinan",29],
+      [58,"المجادلة","আল-মুজাদালাহ","Al-Mujadila","মাদানী","Medinan",22],
+      [59,"الحشر","আল-হাশর","Al-Hashr","মাদানী","Medinan",24],
+      [60,"الممتحنة","আল-মুমতাহিনাহ","Al-Mumtahanah","মাদানী","Medinan",13],
+      [61,"الصف","আস-সাফ","As-Saff","মাদানী","Medinan",14],
+      [62,"الجمعة","আল-জুমুআহ","Al-Jumu'ah","মাদানী","Medinan",11],
+      [63,"المنافقون","আল-মুনাফিকুন","Al-Munafiqun","মাদানী","Medinan",11],
+      [64,"التغابن","আত-তাগাবুন","At-Taghabun","মাদানী","Medinan",18],
+      [65,"الطلاق","আত-তালাক","At-Talaq","মাদানী","Medinan",12],
+      [66,"التحريم","আত-তাহরীম","At-Tahrim","মাদানী","Medinan",12],
+      [67,"الملك","আল-মুলক","Al-Mulk","মাক্কী","Meccan",30],
+      [68,"القلم","আল-কালাম","Al-Qalam","মাক্কী","Meccan",52],
+      [69,"الحاقة","আল-হাক্কাহ","Al-Haqqah","মাক্কী","Meccan",52],
+      [70,"المعارج","আল-মাআরিজ","Al-Ma'arij","মাক্কী","Meccan",44],
+      [71,"نوح","নূহ","Nuh","মাক্কী","Meccan",28],
+      [72,"الجن","আল-জিন","Al-Jinn","মাক্কী","Meccan",28],
+      [73,"المزمل","আল-মুযযাম্মিল","Al-Muzzammil","মাক্কী","Meccan",20],
+      [74,"المدثر","আল-মুদ্দাসসির","Al-Muddaththir","মাক্কী","Meccan",56],
+      [75,"القيامة","আল-কিয়ামাহ","Al-Qiyamah","মাক্কী","Meccan",40],
+      [76,"الإنسان","আল-ইনসান (আদ-দাহর)","Al-Insan","মাদানী","Medinan",31],
+      [77,"المرسلات","আল-মুরসালাত","Al-Mursalat","মাক্কী","Meccan",50],
+      [78,"النبأ","আন-নাবা","An-Naba","মাক্কী","Meccan",40],
+      [79,"النازعات","আন-নাযিয়াত","An-Nazi'at","মাক্কী","Meccan",46],
+      [80,"عبس","আবাসা","Abasa","মাক্কী","Meccan",42],
+      [81,"التكوير","আত-তাকভীর","At-Takwir","মাক্কী","Meccan",29],
+      [82,"الإنفطار","আল-ইনফিতার","Al-Infitar","মাক্কী","Meccan",19],
+      [83,"المطففين","আল-মুতাফফিফীন","Al-Mutaffifin","মাক্কী","Meccan",36],
+      [84,"الإنشقاق","আল-ইনশিকাক","Al-Inshiqaq","মাক্কী","Meccan",25],
+      [85,"البروج","আল-বুরূজ","Al-Buruj","মাক্কী","Meccan",22],
+      [86,"الطارق","আত-তারিক","At-Tariq","মাক্কী","Meccan",17],
+      [87,"الأعلى","আল-আলা","Al-A'la","মাক্কী","Meccan",19],
+      [88,"الغاشية","আল-গাশিয়াহ","Al-Ghashiyah","মাক্কী","Meccan",26],
+      [89,"الفجر","আল-ফাজর","Al-Fajr","মাক্কী","Meccan",30],
+      [90,"البلد","আল-বালাদ","Al-Balad","মাক্কী","Meccan",20],
+      [91,"الشمس","আশ-শামস","Ash-Shams","মাক্কী","Meccan",15],
+      [92,"الليل","আল-লাইল","Al-Layl","মাক্কী","Meccan",21],
+      [93,"الضحى","আদ-দুহা","Ad-Duhaa","মাক্কী","Meccan",11],
+      [94,"الشرح","আশ-শারহ (আল-ইনশিরাহ)","Ash-Sharh","মাক্কী","Meccan",8],
+      [95,"التين","আত-তীন","At-Tin","মাক্কী","Meccan",8],
+      [96,"العلق","আল-আলাক","Al-Alaq","মাক্কী","Meccan",19],
+      [97,"القدر","আল-কদর","Al-Qadr","মাক্কী","Meccan",5],
+      [98,"البينة","আল-বাইয়্যিনাহ","Al-Bayyinah","মাদানী","Medinan",8],
+      [99,"الزلزلة","আয-যিলযাল","Az-Zalzalah","মাদানী","Medinan",8],
+      [100,"العاديات","আল-আদিয়াত","Al-Adiyat","মাক্কী","Meccan",11],
+      [101,"القارعة","আল-কারিআহ","Al-Qari'ah","মাক্কী","Meccan",11],
+      [102,"التكاثر","আত-তাকাসুর","At-Takathur","মাক্কী","Meccan",8],
+      [103,"العصر","আল-আসর","Al-Asr","মাক্কী","Meccan",3],
+      [104,"الهمزة","আল-হুমাযাহ","Al-Humazah","মাক্কী","Meccan",9],
+      [105,"الفيل","আল-ফীল","Al-Fil","মাক্কী","Meccan",5],
+      [106,"قريش","কুরাইশ","Quraysh","মাক্কী","Meccan",4],
+      [107,"الماعون","আল-মাঊন","Al-Ma'un","মাক্কী","Meccan",7],
+      [108,"الكوثر","আল-কাউসার","Al-Kawthar","মাক্কী","Meccan",3],
+      [109,"الكافرون","আল-কাফিরুন","Al-Kafirun","মাক্কী","Meccan",6],
+      [110,"النصر","আন-নাসর","An-Nasr","মাদানী","Medinan",3],
+      [111,"المسد","আল-লাহাব (আল-মাসাদ)","Al-Masad","মাক্কী","Meccan",5],
+      [112,"الإخلاص","আল-ইখলাস","Al-Ikhlas","মাক্কী","Meccan",4],
+      [113,"الفلق","আল-ফালাক","Al-Falaq","মাক্কী","Meccan",5],
+      [114,"الناس","আন-নাস","An-Nas","মাক্কী","Meccan",6]
+    ];
+
+    // Hand-crafted offline fallback & native Bangla pronunciation for key short Surahs
+    const BUILTIN_AYAHS = {
+      1: [
+        { num: 1, gNum: 1, ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', pron: 'বিসমিল্লা-হির রাহমা-নির রাহীম।', bn: 'পরম করুণাময় অসীম দয়ালু আল্লাহর নামে শুরু করছি।', en: 'In the name of Allah, the Entirely Merciful, the Especially Merciful.' },
+        { num: 2, gNum: 2, ar: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', pron: 'আলহামদু লিল্লা-হি রাব্বিল আ-লামীন।', bn: 'সমস্ত প্রশংসা জগৎসমূহের প্রতিপালক আল্লাহর জন্য।', en: 'All praise is due to Allah, Lord of the worlds.' },
+        { num: 3, gNum: 3, ar: 'الرَّحْمَٰنِ الرَّحِيمِ', pron: 'আররাহমা-নির রাহীম।', bn: 'যিনি পরম করুণাময়, অসীম দয়ালু।', en: 'The Entirely Merciful, the Especially Merciful.' },
+        { num: 4, gNum: 4, ar: 'مَالِكِ يَوْمِ الدِّينِ', pron: 'মা-লিকি ইয়াওমিদ্দীন।', bn: 'যিনি বিচার দিবসের মালিক।', en: 'Sovereign of the Day of Recompense.' },
+        { num: 5, gNum: 5, ar: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', pron: 'ইয়্যা-কা না‘বুদু ওয়া ইয়্যা-কা নাসতা‘ঈন।', bn: 'আমরা কেবল আপনারই ইবাদত করি এবং কেবল আপনারই সাহায্য চাই।', en: 'It is You we worship and You we ask for help.' },
+        { num: 6, gNum: 6, ar: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', pron: 'ইহদিনাস সিরা-তাল মুসতাকীম।', bn: 'আমাদের সরল সঠিক পথ প্রদর্শন করুন।', en: 'Guide us to the straight path.' },
+        { num: 7, gNum: 7, ar: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', pron: 'সিরা-তাল্লাযীনা আন‘আমতা ‘আলাইহিম গাইরিল মাগদূবি ‘আলাইহিম ওয়ালাদ্দাল্লীন।', bn: 'তাদের পথ, যাদের আপনি অনুগ্রহ করেছেন; তাদের পথ নয় যারা ক্রোধে পতিত এবং পথভ্রষ্ট।', en: 'The path of those upon whom You have bestowed favor, not of those who have evoked anger or of those who are astray.' }
+      ],
+      103: [
+        { num: 1, gNum: 6177, ar: 'وَالْعَصْرِ', pron: 'ওয়াল ‘আসর।', bn: 'সময়ের শপথ!', en: 'By time,' },
+        { num: 2, gNum: 6178, ar: 'إِنَّ الْإِنسَانَ لَفِي خُسْرٍ', pron: 'ইন্নাল ইনসা-না লাফী খুসর।', bn: 'নিশ্চয়ই মানুষ ক্ষতিগ্রস্ততার মধ্যে রয়েছে।', en: 'Indeed, mankind is in loss,' },
+        { num: 3, gNum: 6179, ar: 'إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ', pron: 'ইল্লাল্লাযীনা আ-মানূ ওয়া ‘আমিলুস সা-লিহা-তি ওয়া তাওয়া-সাও বিল হাক্কি ওয়া তাওয়া-সাও বিসসাবর।', bn: 'তবে তারা ছাড়া, যারা ঈমান এনেছে, সৎকাজ করেছে এবং পরস্পরকে সত্য ও ধৈর্যের উপদেশ দিয়েছে।', en: 'Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.' }
+      ],
+      108: [
+        { num: 1, gNum: 6205, ar: 'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ', pron: 'ইন্না- আ‘তাইনা-কাল কাউসার।', bn: 'নিশ্চয়ই আমি আপনাকে কাউসার দান করেছি।', en: 'Indeed, We have granted you, [O Muhammad], al-Kawthar.' },
+        { num: 2, gNum: 6206, ar: 'فَصَلِّ لِرَبِّكَ وَانْحَرْ', pron: 'ফাসাল্লি লিরাব্বিকা ওয়ানহার।', bn: 'অতএব আপনার প্রতিপালকের উদ্দেশ্যে নামাজ আদায় করুন এবং কুরবানি করুন।', en: 'So pray to your Lord and sacrifice [to Him alone].' },
+        { num: 3, gNum: 6207, ar: 'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ', pron: 'ইন্না শা-নিআকা হুওয়াল আবতার।', bn: 'নিশ্চয়ই আপনার প্রতি বিদ্বেষপোষণকারীই নির্বংশ।', en: 'Indeed, your enemy is the one cut off.' }
+      ],
+      112: [
+        { num: 1, gNum: 6222, ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ', pron: 'কুল হুওয়াল্লা-হু আহাদ।', bn: 'বলুন, তিনিই আল্লাহ, এক ও অদ্বিতীয়।', en: 'Say, "He is Allah, who is One,"' },
+        { num: 2, gNum: 6223, ar: 'اللَّهُ الصَّمَدُ', pron: 'আল্লা-হুস সামাদ।', bn: 'আল্লাহ অমুখাপেক্ষী।', en: 'Allah, the Eternal Refuge.' },
+        { num: 3, gNum: 6224, ar: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', pron: 'লাম ইয়ালিদ ওয়া লাম ইউলাদ।', bn: 'তিনি কাউকে জন্ম দেননি এবং কেউ তাঁকে জন্ম দেয়নি।', en: 'He neither begets nor is born,' },
+        { num: 4, gNum: 6225, ar: 'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', pron: 'ওয়া লাম ইয়াকুল্লাহূ কুফুওয়ান আহাদ।', bn: 'আর তাঁর সমতুল্য কেউ নেই।', en: 'Nor is there to Him any equivalent.' }
+      ],
+      113: [
+        { num: 1, gNum: 6226, ar: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ', pron: 'কুল আ‘ঊযু বিরাব্বিল ফালাক।', bn: 'বলুন, আমি আশ্রয় চাই প্রভাতের প্রতিপালকের।', en: 'Say, "I seek refuge in the Lord of daybreak"' },
+        { num: 2, gNum: 6227, ar: 'مِن شَرِّ مَا خَلَقَ', pron: 'মিন শাররি মা- খালাক।', bn: 'তিনি যা সৃষ্টি করেছেন তার অনিষ্ট থেকে।', en: 'From the evil of that which He created' },
+        { num: 3, gNum: 6228, ar: 'وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ', pron: 'ওয়া মিন শাররি গা-সিকিন ইযা- ওয়াকাব।', bn: 'এবং অন্ধকার রাতের অনিষ্ট থেকে, যখন তা গভীর হয়।', en: 'And from the evil of darkness when it settles' },
+        { num: 4, gNum: 6229, ar: 'وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ', pron: 'ওয়া মিন শাররিন নাফফা-সা-তি ফিল ‘উকাদ।', bn: 'এবং গ্রন্থিতে ফুঁক দানকারিণীদের অনিষ্ট থেকে।', en: 'And from the evil of the blowers in knots' },
+        { num: 5, gNum: 6230, ar: 'وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ', pron: 'ওয়া মিন শাররি হা-সিদিন ইযা- হাসাদ।', bn: 'এবং হিংসুকের অনিষ্ট থেকে, যখন সে হিংসা করে।', en: 'And from the evil of an envier when he envies.' }
+      ],
+      114: [
+        { num: 1, gNum: 6231, ar: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ', pron: 'কুল আ‘ঊযু বিরাব্বিন্না-স।', bn: 'বলুন, আমি আশ্রয় চাই মানুষের প্রতিপালকের।', en: 'Say, "I seek refuge in the Lord of mankind,' },
+        { num: 2, gNum: 6232, ar: 'مَلِكِ النَّاسِ', pron: 'মালিকিন্না-স।', bn: 'মানুষের অধিপতির।', en: 'The Sovereign of mankind,' },
+        { num: 3, gNum: 6233, ar: 'إِلَٰهِ النَّاسِ', pron: 'ইলা-হিন্না-স।', bn: 'মানুষের মাবুদের।', en: 'The God of mankind,' },
+        { num: 4, gNum: 6234, ar: 'مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ', pron: 'মিন শাররিল ওয়াসওয়া-সিল খান্না-স।', bn: 'আত্মগোপনকারী কুমন্ত্রণাদাতার অনিষ্ট থেকে।', en: 'From the evil of the retreating whisperer' },
+        { num: 5, gNum: 6235, ar: 'الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ', pron: 'আল্লাযী ইউওয়াসউইসু ফী সুদূরিন্না-স।', bn: 'যে মানুষের অন্তরে কুমন্ত্রণা দেয়।', en: 'Who whispers in the breasts of mankind' },
+        { num: 6, gNum: 6236, ar: 'مِنَ الْجِنَّةِ وَالنَّاسِ', pron: 'মিনাল জিন্নাতি ওয়ান্না-স।', bn: 'জিন ও মানুষের মধ্য থেকে।', en: 'From among the jinn and mankind."' }
+      ]
+    };
+
+    const SURAHS = ALL_SURAHS.map(([id, ar, bn, en, typeBn, typeEn, count]) => ({
+      id,
+      surahNum: id,
+      name_ar: ar,
+      name_bn: `সূরা ${bn}`,
+      name_en: `Surah ${en}`,
+      meaning_bn: typeBn,
+      meaning_en: typeEn,
+      totalAyahs: count,
+      aliases: `${id} ${bn} ${en} ${en.replace(/[-']/g, '')} ${ar}`,
+      ayahs: BUILTIN_AYAHS[id] || []
+    }));
+
+    const surahCache = {};
+
+    // Phonetic Arabic-Latin transliteration to readable Bangla script converter
+    function latinToBanglaPron(text) {
+      if (!text) return '';
+      let s = String(text)
+        .replace(/ā|aa/gi, 'আ')
+        .replace(/ī|ee/gi, 'ঈ')
+        .replace(/ū|oo/gi, 'ঊ')
+        .replace(/sh/gi, 'শ')
+        .replace(/kh/gi, 'খ')
+        .replace(/gh/gi, 'গ')
+        .replace(/th/gi, 'স')
+        .replace(/dh|zh/gi, 'য')
+        .replace(/ch/gi, 'চ')
+        .replace(/ph/gi, 'ফ');
+
+      const map = {
+        a:'া', e:'ে', i:'ি', o:'ো', u:'ু',
+        b:'ব', c:'স', d:'দ', f:'ফ', g:'গ', h:'হ', j:'জ', k:'ক',
+        l:'ল', m:'ম', n:'ন', p:'প', q:'ক্ব', r:'র', s:'স', t:'ত',
+        v:'ভ', w:'ওয়', x:'ক্স', y:'ইয়', z:'য', "'":'‘', '‘':'‘', '-':'-'
+      };
+      const indep = { a:'আ', e:'এ', i:'ই', o:'ও', u:'উ' };
+
+      return s.split(/(\s+)/).map(word => {
+        if (/^\s+$/.test(word)) return word;
+        let out = '';
+        let prevIsCons = false;
+        const chars = Array.from(word.toLowerCase());
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (indep[ch]) {
+            if (prevIsCons) {
+              if (ch !== 'a') out += map[ch];
+            } else {
+              out += indep[ch];
+            }
+            prevIsCons = false;
+          } else if (ch === 'আ' || ch === 'ঈ' || ch === 'ঊ') {
+            const matra = ch === 'আ' ? 'া-' : (ch === 'ঈ' ? 'ী' : 'ূ');
+            out += prevIsCons ? matra : ch;
+            prevIsCons = false;
+          } else if (map[ch]) {
+            out += map[ch];
+            prevIsCons = !['‘','-'].includes(ch);
+          } else if (/[\u0980-\u09FF]/.test(ch)) {
+            out += ch;
+            prevIsCons = true;
+          }
+        }
+        return out;
+      }).join('');
+    }
+
+    async function loadSurahVerses(surahId) {
+      const surah = SURAHS.find(s => s.id === surahId);
+      if (!surah) return;
+
+      if (surahCache[surahId]) {
+        surah.ayahs = surahCache[surahId];
+        state.surahLoading = false;
+        state.surahError = null;
+        render();
+        return;
+      }
+
+      state.surahLoading = true;
+      state.surahError = null;
+      render();
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahId}/editions/quran-uthmani,bn.bengali,en.sahih,en.transliteration`);
+        if (!res.ok) throw new Error('API Error');
+        const json = await res.json();
+        if (!json || !json.data || json.data.length < 4) throw new Error('Invalid data');
+
+        const [uthmani, bengali, english, translit] = json.data;
+        const builtin = BUILTIN_AYAHS[surahId];
+
+        const verses = uthmani.ayahs.map((a, idx) => {
+          const bnText = bengali.ayahs[idx]?.text || '';
+          const enText = english.ayahs[idx]?.text || '';
+          const trText = translit.ayahs[idx]?.text || '';
+          const nativePron = builtin && builtin[idx] ? builtin[idx].pron : latinToBanglaPron(trText);
+          return {
+            num: a.numberInSurah,
+            gNum: a.number,
+            ar: a.text,
+            pron: nativePron,
+            pronLat: trText,
+            bn: bnText,
+            en: enText
+          };
+        });
+
+        surahCache[surahId] = verses;
+        surah.ayahs = verses;
+        state.surahLoading = false;
+        state.surahError = null;
+        render();
+      } catch (err) {
+        if (BUILTIN_AYAHS[surahId]) {
+          surah.ayahs = BUILTIN_AYAHS[surahId];
+          state.surahLoading = false;
+          state.surahError = null;
+        } else {
+          state.surahLoading = false;
+          state.surahError = state.lang === 'bn'
+            ? 'সূরাটি লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করুন।'
+            : 'Could not load Surah. Please check your internet connection and retry.';
+        }
+        render();
+      }
+    }
+
+    const DUAS = [
+      {
+        id: 'd1', cat: 'morning',
+        title_bn: 'সকাল ও সন্ধ্যার প্রশংসা', title_en: 'Morning & Evening Remembrance',
+        ar: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',
+        pron: 'আল্লা-হুম্মা বিকা আসবাহনা- ওয়া বিকা আমসাইনা- ওয়া বিকা নাহইয়া- ওয়া বিকা নামূতু ওয়া ইলাইকান নুশূর।',
+        bn: 'হে আল্লাহ! আপনার অনুগ্রহেই আমাদের সকাল হয়েছে এবং আপনার অনুগ্রহেই আমাদের সন্ধ্যা হয়; আপনার হুকুমেই আমরা জীবিত থাকি, আপনার হুকুমেই মৃত্যুবরণ করব এবং আপনার কাছেই আমাদের পুনরুত্থান।',
+        en: 'O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the Final Return.',
+        ref_bn: 'তিরমিযী ৩৩৯১', ref_en: 'At-Tirmidhi 3391'
+      },
+      {
+        id: 'd2', cat: 'morning',
+        title_bn: 'সায়্যিদুল ইস্তিগফার (ক্ষমা প্রার্থনার শ্রেষ্ঠ দোয়া)', title_en: 'Sayyidul Istighfar',
+        ar: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+        pron: 'আল্লা-হুম্মা আনতা রাব্বী লা- ইলা-হা ইল্লা- আনতা খালাকতানী ওয়া আনা ‘আবদুকা, ওয়া আনা ‘আলা- ‘আহদিকা ওয়া ওয়া‘দিকা মাসতাতা‘তু, আ‘ঊযু বিকা মিন শাররি মা- সানা‘তু, আবূউ লাকা বিনি‘মাতিকা ‘আলাইয়্যা ওয়া আবূউ বিযাম্বী, ফাগফিরলী ফা-ইন্নাহূ লা- ইয়াগফিরুয যুনূবা ইল্লা- আনতা।',
+        bn: 'হে আল্লাহ! আপনিই আমার প্রতিপালক, আপনি ছাড়া কোনো উপাস্য নেই। আপনি আমাকে সৃষ্টি করেছেন এবং আমি আপনার বান্দা। আমি সাধ্যমতো আপনার অঙ্গীকারের ওপর আছি। আমার কৃতকর্মের অনিষ্ট থেকে আপনার আশ্রয় চাই। আমার প্রতি আপনার নেয়ামত ও আমার গুনাহ স্বীকার করছি; অতএব আমাকে ক্ষমা করুন, আপনি ছাড়া গুনাহ ক্ষমা করার কেউ নেই।',
+        en: 'O Allah, You are my Lord, none has the right to be worshipped except You. You created me and I am Your servant... Forgive me, for none forgives sins except You.',
+        ref_bn: 'সহিহ বুখারী ৬৩০৬', ref_en: 'Sahih al-Bukhari 6306'
+      },
+      {
+        id: 'd3', cat: 'morning',
+        title_bn: 'সব অনিষ্ট থেকে হেফাজতের দোয়া', title_en: 'Protection from All Harm',
+        ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+        pron: 'বিসমিল্লা-হিল্লাযী লা- ইয়াদুররু মা‘আসমিহী শাইউন ফিল আরদি ওয়া লা- ফিস সামা-ই ওয়া হুওয়াস সামী‘উল ‘আলীম।',
+        bn: 'আল্লাহর নামে শুরু করছি, যাঁর নামের বরকতে আসমান ও জমিনের কোনো কিছুই ক্ষতি করতে পারে না; আর তিনি সর্বশ্রোতা, সর্বজ্ঞ। (সকাল-সন্ধ্যা ৩ বার)',
+        en: 'In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, All-Knowing.',
+        ref_bn: 'আবু দাউদ ৫০৮৮, তিরমিযী ৩৩৮৮', ref_en: 'Abu Dawud 5088'
+      },
+      {
+        id: 'd4', cat: 'morning',
+        title_bn: 'দুনিয়া ও আখিরাতের কল্যাণের দোয়া', title_en: 'Good in This World & Hereafter',
+        ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+        pron: 'রাব্বানা- আ-তিনা- ফিদ্দুনইয়া- হাসানাতাওঁ ওয়া ফিল আ-খিরাতি হাসানাতাওঁ ওয়া কিনা- ‘আযা-বান্না-র।',
+        bn: 'হে আমাদের প্রতিপালক! আমাদের দুনিয়াতে কল্যাণ দান করুন এবং আখিরাতেও কল্যাণ দান করুন এবং আমাদের জাহান্নামের আজাব থেকে রক্ষা করুন।',
+        en: 'Our Lord, give us in this world that which is good and in the Hereafter that which is good and protect us from the punishment of the Fire.',
+        ref_bn: 'সূরা আল-বাকারা ২:২০১', ref_en: 'Surah Al-Baqarah 2:201'
+      },
+      {
+        id: 'd5', cat: 'daily',
+        title_bn: 'ঘর থেকে বের হওয়ার দোয়া', title_en: 'Leaving the Home',
+        ar: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+        pron: 'বিসমিল্লা-হি তাওয়াক্কালতু ‘আলাল্লা-হি ওয়া লা- হাওলা ওয়া লা- কুওয়াতা ইল্লা- বিল্লা-হ।',
+        bn: 'আল্লাহর নামে বের হচ্ছি, আল্লাহর ওপরই ভরসা করলাম। আর আল্লাহর সাহায্য ছাড়া কোনো উপায় ও শক্তি নেই।',
+        en: 'In the name of Allah, I place my trust in Allah, and there is no might nor power except with Allah.',
+        ref_bn: 'আবু দাউদ ৫০৯৫', ref_en: 'Abu Dawud 5095'
+      },
+      {
+        id: 'd6', cat: 'daily',
+        title_bn: 'ঘুমানোর আগে দোয়া', title_en: 'Before Sleeping',
+        ar: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+        pron: 'বিসমিকাল্লা-হুম্মা আমূতু ওয়া আহইয়া-।',
+        bn: 'হে আল্লাহ! আপনার নামেই আমি মৃত্যুবরণ করি (ঘুমাই) এবং আপনার নামেই জীবিত হই (জাগ্রত হই)।',
+        en: 'In Your name, O Allah, I die and I live.',
+        ref_bn: 'সহিহ বুখারী ৬৩২৪', ref_en: 'Sahih al-Bukhari 6324'
+      },
+      {
+        id: 'd7', cat: 'daily',
+        title_bn: 'ঘুম থেকে জাগ্রত হওয়ার দোয়া', title_en: 'Waking Up from Sleep',
+        ar: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+        pron: 'আলহামদু লিল্লা-হিল্লাযী আহইয়া-না- বা‘দা মা- আমা-তানা- ওয়া ইলাইহিন নুশূর।',
+        bn: 'সমস্ত প্রশংসা সেই আল্লাহর জন্য, যিনি আমাদের মৃত্যুর (ঘুমের) পর পুনরায় জীবিত করেছেন এবং তাঁর কাছেই আমাদের প্রত্যাবর্তন।',
+        en: 'All praise is for Allah who gave us life after having taken it from us, and unto Him is the resurrection.',
+        ref_bn: 'সহিহ বুখারী ৬৩১২', ref_en: 'Sahih al-Bukhari 6312'
+      },
+      {
+        id: 'd8', cat: 'daily',
+        title_bn: 'খাওয়া শেষ করার দোয়া', title_en: 'After Eating',
+        ar: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ',
+        pron: 'আলহামদু লিল্লা-হিল্লাযী আত‘আমানা- ওয়া সাকা-না- ওয়া জা‘আলানা- মুসলিমীন।',
+        bn: 'সমস্ত প্রশংসা সেই আল্লাহর, যিনি আমাদের খাইয়েছেন, পান করিয়েছেন এবং আমাদের মুসলমান বানিয়েছেন।',
+        en: 'Praise be to Allah who has fed us and given us drink and made us Muslims.',
+        ref_bn: 'তিরমিযী ৩৪৫৭', ref_en: 'At-Tirmidhi 3457'
+      },
+      {
+        id: 'd9', cat: 'daily',
+        title_bn: 'যানবাহনে আরোহণ ও সফরের দোয়া', title_en: 'Traveling & Boarding a Vehicle',
+        ar: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ',
+        pron: 'সুবহা-নাল্লাযী সাখখারা লানা- হা-যা- ওয়া মা- কুন্না- লাহূ মুকরিনীন, ওয়া ইন্না- ইলা- রাব্বিনা- লামুনকালিবূন।',
+        bn: 'পবিত্র সেই সত্তা, যিনি একে আমাদের বশীভূত করে দিয়েছেন; অথচ আমরা একে বশীভূত করতে সক্ষম ছিলাম না। আর নিশ্চয়ই আমরা আমাদের প্রতিপালকের কাছেই ফিরে যাব।',
+        en: 'Glory to Him who has brought this under our control though we were unable to control it. Indeed, to our Lord we will surely return.',
+        ref_bn: 'সূরা যুখরুফ ৪৩:১৩-১৪', ref_en: 'Surah Az-Zukhruf 43:13-14'
+      },
+      {
+        id: 'd10', cat: 'prayer',
+        title_bn: 'মসজিদে প্রবেশের দোয়া', title_en: 'Entering the Mosque',
+        ar: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
+        pron: 'আল্লা-হুম্মাফতাহলী আবওয়া-বা রাহমাতিক।',
+        bn: 'হে আল্লাহ! আমার জন্য আপনার রহমতের দরজাগুলো খুলে দিন।',
+        en: 'O Allah, open the gates of Your mercy for me.',
+        ref_bn: 'সহিহ মুসলিম ৭১৩', ref_en: 'Sahih Muslim 713'
+      },
+      {
+        id: 'd11', cat: 'prayer',
+        title_bn: 'মসজিদ থেকে বের হওয়ার দোয়া', title_en: 'Leaving the Mosque',
+        ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
+        pron: 'আল্লা-হুম্মা ইন্নী আসআলুকা মিন ফাদলিক।',
+        bn: 'হে আল্লাহ! আমি আপনার অনুগ্রহ প্রার্থনা করছি।',
+        en: 'O Allah, I ask You from Your favor.',
+        ref_bn: 'সহিহ মুসলিম ৭১৩', ref_en: 'Sahih Muslim 713'
+      },
+      {
+        id: 'd12', cat: 'prayer',
+        title_bn: 'আজানের পরের দোয়া', title_en: 'After Hearing the Adhan',
+        ar: 'اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
+        pron: 'আল্লা-হুম্মা রাব্বা হা-যিহিদ দা‘ওয়াতিল তা-ম্মাতি ওয়াস সালা-তিল কা-ইমাতি, আ-তি মুহাম্মাদানিল ওয়াসীলাতা ওয়াল ফাদীলাতা ওয়াব‘আসহু মাকা-মাম মাহমূদানিল্লাযী ওয়া‘আত্তাহ।',
+        bn: 'হে আল্লাহ! এই পরিপূর্ণ আহ্বান ও প্রতিষ্ঠিত নামাজের প্রতিপালক, আপনি মুহাম্মাদ (সা.)-কে ওসীলা ও মর্যাদা দান করুন এবং তাঁকে মাকামে মাহমুদে অধিষ্ঠিত করুন, যার অঙ্গীকার আপনি তাঁকে করেছেন।',
+        en: 'O Allah, Lord of this perfect call and established prayer, grant Muhammad the Wasilah and superiority, and raise him to the praised station You promised him.',
+        ref_bn: 'সহিহ বুখারী ৬১৪', ref_en: 'Sahih al-Bukhari 614'
+      },
+      {
+        id: 'd13', cat: 'relief',
+        title_bn: 'দুশ্চিন্তা ও বিপদ থেকে মুক্তির দোয়া (দোয়ায়ে ইউনুস)', title_en: 'Relief from Distress (Dua of Yunus)',
+        ar: 'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
+        pron: 'লা- ইলা-হা ইল্লা- আনতা সুবহা-নাকা ইন্নী কুনতু মিনায যা-লিমীন।',
+        bn: 'আপনি ছাড়া কোনো উপাস্য নেই, আপনি পবিত্র ও মহান; নিশ্চয়ই আমি জালিমদের অন্তর্ভুক্ত হয়ে গেছি।',
+        en: 'There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.',
+        ref_bn: 'সূরা আম্বিয়া ২১:৮৭, তিরমিযী ৩৫০৫', ref_en: 'Surah Al-Anbiya 21:87'
+      },
+      {
+        id: 'd14', cat: 'relief',
+        title_bn: 'মা-বাবার জন্য দোয়া', title_en: 'Dua for Parents',
+        ar: 'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
+        pron: 'রাব্বির হামহুমা- কামা- রাব্বাইয়া-নী সাগীরা-।',
+        bn: 'হে আমার প্রতিপালক! তাদের উভয়ের প্রতি দয়া করুন, যেমন তারা শৈশবে আমাকে লালন-পালন করেছেন।',
+        en: 'My Lord, have mercy upon them as they brought me up [when I was] small.',
+        ref_bn: 'সূরা বনী ইসরাঈল ১৭:২৪', ref_en: 'Surah Al-Isra 17:24'
+      },
+      {
+        id: 'd15', cat: 'relief',
+        title_bn: 'জ্ঞান বৃদ্ধির দোয়া', title_en: 'Seeking Beneficial Knowledge',
+        ar: 'رَبِّ زِدْنِي عِلْمًا',
+        pron: 'রাব্বি যিদনী ‘ইলমা-।',
+        bn: 'হে আমার প্রতিপালক! আমার জ্ঞান বৃদ্ধি করে দিন।',
+        en: 'My Lord, increase me in knowledge.',
+        ref_bn: 'সূরা ত্বোয়া-হা ২০:১১৪', ref_en: 'Surah Ta-Ha 20:114'
+      },
+      {
+        id: 'd16', cat: 'relief',
+        title_bn: 'রোগমুক্তি ও সুস্থতার দোয়া', title_en: 'Healing & Good Health',
+        ar: 'أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',
+        pron: 'আযহিবিল বা’সা রাব্বান্না-স, ইশফি ওয়া আনতাশ শা-ফী, লা- শিফা-আ ইল্লা- শিফা-উকা শিফা-আল লা- ইউগা-দিরু সাকামা-।',
+        bn: 'হে মানুষের প্রতিপালক! কষ্ট দূর করুন, আরোগ্য দান করুন; আপনিই আরোগ্য দানকারী। আপনার আরোগ্য ছাড়া কোনো আরোগ্য নেই—এমন আরোগ্য দিন যা কোনো রোগ অবশিষ্ট রাখে না।',
+        en: 'Remove the harm, O Lord of mankind, and heal, for You are the Healer. There is no healing except Your healing, a healing that leaves no illness behind.',
+        ref_bn: 'সহিহ বুখারী ৫৭৪৩', ref_en: 'Sahih al-Bukhari 5743'
+      }
+    ];
+
+    const HADITHS = [
+      {
+        id: 'h1', cat: 'akhlaq',
+        title_bn: 'নিয়তের গুরুত্ব', title_en: 'Actions Are by Intentions',
+        ar: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى',
+        bn: '“নিশ্চয়ই সকল আমল নিয়তের ওপর নির্ভরশীল, আর প্রত্যেক ব্যক্তি তা-ই পাবে যা সে নিয়ত করেছে।”',
+        en: '“Actions are judged by intentions, and every person will have what they intended.”',
+        ref_bn: 'সহিহ বুখারী ১', ref_en: 'Sahih al-Bukhari 1'
+      },
+      {
+        id: 'h2', cat: 'prayer',
+        title_bn: 'সর্বোত্তম আমল সময়মতো নামাজ', title_en: 'Prayer on Time',
+        ar: 'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلاَةُ عَلَى وَقْتِهَا',
+        bn: '“আল্লাহর কাছে সবচেয়ে প্রিয় আমল হলো সময়মতো নামাজ আদায় করা।”',
+        en: '“The most beloved deed to Allah is offering prayer at its proper time.”',
+        ref_bn: 'সহিহ বুখারী ৫২৭', ref_en: 'Sahih al-Bukhari 527'
+      },
+      {
+        id: 'h3', cat: 'akhlaq',
+        title_bn: 'মুচকি হাসিও সদকা', title_en: 'Smiling is Charity',
+        ar: 'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',
+        bn: '“তোমার ভাইয়ের দিকে তাকিয়ে মুচকি হাসাও তোমার জন্য একটি সদকা।”',
+        en: '“Your smiling in the face of your brother is charity.”',
+        ref_bn: 'তিরমিযী ১৯৫৬', ref_en: 'At-Tirmidhi 1956'
+      },
+      {
+        id: 'h4', cat: 'akhlaq',
+        title_bn: 'প্রকৃত মুসলিমের পরিচয়', title_en: 'Who is a True Muslim',
+        ar: 'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ',
+        bn: '“প্রকৃত মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিমরা নিরাপদ থাকে।”',
+        en: '“A Muslim is the one from whose tongue and hand other Muslims are safe.”',
+        ref_bn: 'সহিহ বুখারী ১০', ref_en: 'Sahih al-Bukhari 10'
+      },
+      {
+        id: 'h5', cat: 'ibadah',
+        title_bn: 'কুরআন শেখা ও শেখানোর মর্যাদা', title_en: 'Best Among You Learn Quran',
+        ar: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+        bn: '“তোমাদের মধ্যে সর্বোত্তম সেই ব্যক্তি, যে নিজে কুরআন শেখে এবং অন্যকে শেখায়।”',
+        en: '“The best among you are those who learn the Quran and teach it.”',
+        ref_bn: 'সহিহ বুখারী ৫০২৭', ref_en: 'Sahih al-Bukhari 5027'
+      },
+      {
+        id: 'h6', cat: 'ibadah',
+        title_bn: 'পবিত্রতা ঈমানের অর্ধেক', title_en: 'Cleanliness is Half of Faith',
+        ar: 'الطُّهُورُ شَطْرُ الْإِيمَانِ',
+        bn: '“পবিত্রতা ঈমানের অর্ধেক।”',
+        en: '“Purity is half of faith.”',
+        ref_bn: 'সহিহ মুসলিম ২২৩', ref_en: 'Sahih Muslim 223'
+      },
+      {
+        id: 'h7', cat: 'akhlaq',
+        title_bn: 'সর্বোত্তম চরিত্রবান মানুষ', title_en: 'Best in Character',
+        ar: 'إِنَّ مِنْ خِيَارِكُمْ أَحْسَنَكُمْ أَخْلَاقًا',
+        bn: '“তোমাদের মধ্যে সর্বোত্তম সেই ব্যক্তি, যার চরিত্র সবচেয়ে সুন্দর।”',
+        en: '“Indeed, the best among you are those who have the best manners and character.”',
+        ref_bn: 'সহিহ বুখারী ৩৫৫৯', ref_en: 'Sahih al-Bukhari 3559'
+      },
+      {
+        id: 'h8', cat: 'ibadah',
+        title_bn: 'অল্প হলেও নিয়মিত আমল প্রিয়', title_en: 'Consistent Deeds Are Most Beloved',
+        ar: 'أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ',
+        bn: '“আল্লাহ তাআলার কাছে সবচেয়ে প্রিয় আমল হলো যা নিয়মিত করা হয়, যদিও তা পরিমাণে অল্প হয়।”',
+        en: '“The most beloved deeds to Allah are those that are most consistent, even if they are small.”',
+        ref_bn: 'সহিহ বুখারী ৬৪৬৪', ref_en: 'Sahih al-Bukhari 6464'
+      },
+      {
+        id: 'h9', cat: 'akhlaq',
+        title_bn: 'দয়া না করলে দয়া পাওয়া যায় না', title_en: 'Show Mercy to Receive Mercy',
+        ar: 'مَنْ لَا يَرْحَمُ لَا يُرْحَمُ',
+        bn: '“যে অন্যের প্রতি দয়া করে না, তার প্রতিও দয়া করা হয় না।”',
+        en: '“He who does not show mercy will not be shown mercy.”',
+        ref_bn: 'সহিহ বুখারী ৫৯৯৭', ref_en: 'Sahih al-Bukhari 5997'
+      },
+      {
+        id: 'h10', cat: 'prayer',
+        title_bn: 'জামাতে নামাজের ২৭ গুণ সওয়াব', title_en: 'Prayer in Congregation',
+        ar: 'صَلَاةُ الْجَمَاعَةِ تَفْضُلُ صَلَاةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً',
+        bn: '“জামাতের সাথে নামাজ আদায় করা একা নামাজ পড়ার চেয়ে সাতাশ গুণ বেশি মর্যাদাপূর্ণ।”',
+        en: '“Prayer in congregation is twenty-seven times superior to praying alone.”',
+        ref_bn: 'সহিহ বুখারী ৬৪৫', ref_en: 'Sahih al-Bukhari 645'
+      },
+      {
+        id: 'h11', cat: 'ibadah',
+        title_bn: 'দান-সদকা সম্পদ কমায় না', title_en: 'Charity Never Decreases Wealth',
+        ar: 'مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ',
+        bn: '“সদকা (দান) কখনো সম্পদ কমায় না।”',
+        en: '“Charity does not decrease wealth.”',
+        ref_bn: 'সহিহ মুসলিম ২৫৮৮', ref_en: 'Sahih Muslim 2588'
+      },
+      {
+        id: 'h12', cat: 'akhlaq',
+        title_bn: 'রাগ নিয়ন্ত্রণই প্রকৃত বীরত্ব', title_en: 'Controlling Anger',
+        ar: 'لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ',
+        bn: '“কুস্তিতে যে জয়ী হয় সে প্রকৃত শক্তিশালী নয়; বরং প্রকৃত শক্তিশালী সেই ব্যক্তি যে রাগের সময় নিজেকে নিয়ন্ত্রণ করতে পারে।”',
+        en: '“The strong person is not the one who overcomes others in wrestling, but the one who controls himself when angry.”',
+        ref_bn: 'সহিহ বুখারী ৬১১৪', ref_en: 'Sahih al-Bukhari 6114'
+      }
+    ];
+
+    const HADITH_BOOKS = [
+      { id: 'curated', bn: 'বাছাইকৃত সহিহ', en: 'Curated Sahih', slug: null },
+      { id: 'bukhari', bn: 'সহিহ বুখারী (অনলাইন)', en: 'Sahih Bukhari (Live)', slug: 'ben-bukhari' },
+      { id: 'muslim', bn: 'সহিহ মুসলিম (অনলাইন)', en: 'Sahih Muslim (Live)', slug: 'ben-muslim' },
+      { id: 'tirmidhi', bn: 'জামে তিরমিযী (অনলাইন)', en: 'Jami at-Tirmidhi (Live)', slug: 'ben-tirmidhi' }
+    ];
+
+    const hadithBookCache = {};
+
+    async function loadOnlineHadithBook(bookId, section = 1) {
+      const book = HADITH_BOOKS.find(b => b.id === bookId);
+      if (!book || !book.slug) {
+        state.hadithLoading = false;
+        state.hadithError = null;
+        render();
+        return;
+      }
+      const cacheKey = `${bookId}_${section}`;
+      if (hadithBookCache[cacheKey]) {
+        state.onlineHadiths = hadithBookCache[cacheKey];
+        state.hadithLoading = false;
+        state.hadithError = null;
+        render();
+        return;
+      }
+
+      state.hadithLoading = true;
+      state.hadithError = null;
+      render();
+
+      try {
+        const res = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book.slug}/sections/${section}.json`);
+        if (!res.ok) throw new Error('Hadith API error');
+        const json = await res.json();
+        const items = (json.hadiths || []).filter(h => h.text && h.text.trim().length > 5).slice(0, 40).map(h => ({
+          id: `${bookId}_${h.hadithnumber}`,
+          cat: 'all',
+          title_bn: `${book.bn.replace(' (অনলাইন)', '')} — হাদিস #${banglaDigitsAlways(h.hadithnumber)}`,
+          title_en: `${book.en.replace(' (Live)', '')} — Hadith #${h.hadithnumber}`,
+          ar: '',
+          bn: h.text.trim(),
+          en: h.text.trim(),
+          ref_bn: `${book.bn.replace(' (অনলাইন)', '')} ${banglaDigitsAlways(h.hadithnumber)}`,
+          ref_en: `${book.en.replace(' (Live)', '')} ${h.hadithnumber}`
+        }));
+        hadithBookCache[cacheKey] = items;
+        state.onlineHadiths = items;
+        state.hadithLoading = false;
+        state.hadithError = null;
+        render();
+      } catch (err) {
+        state.hadithLoading = false;
+        state.hadithError = state.lang === 'bn'
+          ? 'অনলাইন হাদিস লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।'
+          : 'Could not load online Hadiths. Please check internet connection.';
+        render();
+      }
+    }
+
+    const DHIKRS = [
+      { id: 'subhan', ar: 'سُبْحَانَ اللَّهِ', bn: 'সুবহানাল্লাহ', en: 'SubhanAllah', meaning_bn: 'আল্লাহ পবিত্র', meaning_en: 'Glory be to Allah' },
+      { id: 'alhamd', ar: 'الْحَمْدُ لِلَّهِ', bn: 'আলহামদুলিল্লাহ', en: 'Alhamdulillah', meaning_bn: 'সমস্ত প্রশংসা আল্লাহর', meaning_en: 'All praise is for Allah' },
+      { id: 'akbar', ar: 'اللَّهُ أَكْبَرُ', bn: 'আল্লাহু আকবার', en: 'Allahu Akbar', meaning_bn: 'আল্লাহ সর্বশ্রেষ্ঠ', meaning_en: 'Allah is the Greatest' },
+      { id: 'astaghfir', ar: 'أَسْتَغْفِرُ اللَّهَ', bn: 'আস্তাগফিরুল্লাহ', en: 'Astaghfirullah', meaning_bn: 'আমি আল্লাহর কাছে ক্ষমা চাই', meaning_en: 'I seek Allah’s forgiveness' }
+    ];
+
+    const MOSQUES = [
+      { id: 'm1', name_bn: 'বায়তুল মোকাররম জাতীয় মসজিদ', name_en: 'Baitul Mukarram National Mosque', dist_bn: '১.২ কিমি', dist_en: '1.2 km', area_bn: 'পল্টন, ঢাকা', area_en: 'Paltan, Dhaka', jamaat: '05:25 PM', women: true },
+      { id: 'm2', name_bn: 'তাকওয়া জামে মসজিদ', name_en: 'Taqwa Jame Mosque', dist_bn: '৬৫০ মি', dist_en: '650 m', area_bn: 'ধানমন্ডি ১২/এ', area_en: 'Dhanmondi 12/A', jamaat: '05:22 PM', women: true },
+      { id: 'm3', name_bn: 'গুলশান সেন্ট্রাল মসজিদ', name_en: 'Gulshan Central Mosque', dist_bn: '২.৪ কিমি', dist_en: '2.4 km', area_bn: 'গুলশান ২', area_en: 'Gulshan 2', jamaat: '05:25 PM', women: true },
+      { id: 'm4', name_bn: 'বাইতুন নূর জামে মসজিদ', name_en: 'Baitun Noor Jame Mosque', dist_bn: '৪২০ মি', dist_en: '420 m', area_bn: 'মিরপুর ১০', area_en: 'Mirpur 10', jamaat: '05:20 PM', women: false }
+    ];
+
+    const HIJRI_EVENTS = [
+      { date_bn: '২৭ রজব', date_en: '27 Rajab', title_bn: 'শবে মেরাজ', title_en: 'Shab-e-Meraj' },
+      { date_bn: '১৫ শাবান', date_en: '15 Shaban', title_bn: 'শবে বরাত', title_en: 'Shab-e-Barat' },
+      { date_bn: '১ রমজান', date_en: '1 Ramadan', title_bn: 'পবিত্র রমজান শুরু', title_en: 'Start of Ramadan' },
+      { date_bn: '১ শাওয়াল', date_en: '1 Shawwal', title_bn: 'ঈদুল ফিতর', title_en: 'Eid al-Fitr' }
+    ];
+
+    // ===================== TRI-CALENDAR ENGINE (BANGLA + HIJRI + ENGLISH) =====================
+    const BN_MONTHS = ['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'];
+    const BN_MONTHS_EN = ['Boishakh','Jyoishtho','Asharh','Shrabon','Bhadro','Ashwin','Kartik','Agrahayan','Poush','Magh','Falgun','Chaitra'];
+    const EN_MONTHS_BN = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    const EN_MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const WEEKDAYS_BN = ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+    const WEEKDAYS_FULL_BN = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+    const WEEKDAYS_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const HIJRI_MONTHS_BN = ['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'];
+    const HIJRI_MONTHS_EN = ['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Shaban','Ramadan','Shawwal','Dhul Qadah','Dhul Hijjah'];
+
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    }
+
+    // Revised Bangladesh Bangla Academy Calendar
+    function getBanglaDate(date) {
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      // Start dates of Bangla months in Gregorian calendar (Bangladesh revised)
+      const starts = [
+        { m: 4, d: 14, idx: 0 },  // Boishakh
+        { m: 5, d: 15, idx: 1 },  // Jyoishtho
+        { m: 6, d: 15, idx: 2 },  // Asharh
+        { m: 7, d: 16, idx: 3 },  // Shrabon
+        { m: 8, d: 16, idx: 4 },  // Bhadro
+        { m: 9, d: 16, idx: 5 },  // Ashwin
+        { m: 10, d: 17, idx: 6 }, // Kartik
+        { m: 11, d: 16, idx: 7 }, // Agrahayan
+        { m: 12, d: 16, idx: 8 }, // Poush
+        { m: 1, d: 15, idx: 9 },  // Magh
+        { m: 2, d: 14, idx: 10 }, // Falgun
+        { m: 3, d: 15, idx: 11 }  // Chaitra
+      ];
+
+      // Determine Bangla Year
+      let bnYear = (m > 4 || (m === 4 && d >= 14)) ? y - 593 : y - 594;
+
+      // Compute days since Boishakh 1 of this Bangla year
+      const boishakhStartYear = (m > 4 || (m === 4 && d >= 14)) ? y : y - 1;
+      const boishakhStart = new Date(boishakhStartYear, 3, 14);
+      const targetMid = new Date(y, m - 1, d);
+      let diffDays = Math.round((targetMid - boishakhStart) / 86400000);
+
+      // Month lengths in Bangladesh revised calendar: first 6 months = 31 days, next 5 = 30 days (Falgun = 30 in leap year of boishakhStartYear+1, else 29), Chaitra = 30
+      const falgunLen = isLeapYear(boishakhStartYear + 1) ? 30 : 29;
+      const monthLens = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, falgunLen, 30];
+
+      let monthIdx = 0;
+      while (monthIdx < 11 && diffDays >= monthLens[monthIdx]) {
+        diffDays -= monthLens[monthIdx];
+        monthIdx++;
+      }
+      const bnDay = diffDays + 1;
+      return {
+        day: bnDay,
+        monthIdx,
+        monthBn: BN_MONTHS[monthIdx],
+        monthEn: BN_MONTHS_EN[monthIdx],
+        year: bnYear
+      };
+    }
+
+    // Accurate Umm al-Qura Hijri date using Intl with clean fallback
+    function getHijriDate(date) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+          day: 'numeric',
+          month: 'numeric',
+          year: 'numeric'
+        }).formatToParts(date);
+        const day = parseInt(parts.find(p => p.type === 'day')?.value || '1', 10);
+        const month = parseInt(parts.find(p => p.type === 'month')?.value || '1', 10);
+        const year = parseInt(parts.find(p => p.type === 'year')?.value || '1448', 10);
+        const mIdx = Math.max(0, Math.min(11, month - 1));
+        return {
+          day,
+          monthIdx: mIdx,
+          monthBn: HIJRI_MONTHS_BN[mIdx],
+          monthEn: HIJRI_MONTHS_EN[mIdx],
+          year
+        };
+      } catch (e) {
+        // Fallback Kuwaiti algorithm approximation
+        const jd = Math.floor((date.getTime() / 86400000) + 2440587.5);
+        let l = jd - 1948440 + 10632;
+        const n = Math.floor((l - 1) / 10631);
+        l = l - 10631 * n + 354;
+        const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+        l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+        const month = Math.floor((24 * l) / 709);
+        const day = l - Math.floor((709 * month) / 24);
+        const year = 30 * n + j - 30;
+        const mIdx = Math.max(0, Math.min(11, month - 1));
+        return { day, monthIdx: mIdx, monthBn: HIJRI_MONTHS_BN[mIdx], monthEn: HIJRI_MONTHS_EN[mIdx], year };
+      }
+    }
+
+    // ===================== APP STATE =====================
+    const TODAY = new Date();
+
+    const state = {
+      lang: 'bn',
+      dark: false,
+      activeTab: 'home',
+      ayahIndex: 0,
+      savedAyahs: new Set(['1:1']),
+      savedDuas: new Set(['d1']),
+      // Quran
+      quranSearch: '',
+      quranBookmarkOnly: false,
+      activeSurahId: null,
+      arabicSize: 26,
+      arabicScript: 'indopak',
+      showPronunciation: true,
+      audioStatus: 'idle', // 'idle' | 'loading' | 'playing'
+      audioVerseIdx: 0,
+      surahLoading: false,
+      surahError: null,
+      // Dua & Hadith
+      duaSubTab: 'duas',
+      duaCategory: 'all',
+      duaSearch: '',
+      // Ibadah
+      ibadahSubTab: 'tasbih',
+      tasbihDhikr: 'subhan',
+      tasbihCount: 12,
+      tasbihGoal: 33,
+      tasbihCycles: 1,
+      tasbihSound: true,
+      qiblaHeading: 245,
+      qiblaSensorActive: false,
+      habits: [
+        { id: 'hab1', bn: 'ফজর নামাজ', en: 'Fajr Prayer', done: true },
+        { id: 'hab2', bn: 'যোহর নামাজ', en: 'Dhuhr Prayer', done: true },
+        { id: 'hab3', bn: 'আসর নামাজ', en: 'Asr Prayer', done: true },
+        { id: 'hab4', bn: 'মাগরিব নামাজ', en: 'Maghrib Prayer', done: false },
+        { id: 'hab5', bn: 'এশা নামাজ', en: 'Isha Prayer', done: false },
+        { id: 'hab6', bn: 'কুরআন তেলাওয়াত (১০ মিনিট)', en: 'Quran Recitation (10 mins)', done: true },
+        { id: 'hab7', bn: 'সকাল-সন্ধ্যার জিকির', en: 'Morning & Evening Adhkar', done: false }
+      ],
+      // More / Calendar / Tools
+      moreSubTab: 'calendar', // 'calendar' | 'zakat' | 'mosque'
+      calYear: TODAY.getFullYear(),
+      calMonth: TODAY.getMonth(),
+      selectedDate: new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()),
+      zakatCash: 150000,
+      zakatGold: 80000,
+      zakatBiz: 50000,
+      zakatDebt: 20000,
+      hadithBook: 'curated',
+      hadithSection: 1,
+      onlineHadiths: [],
+      hadithLoading: false,
+      hadithError: null,
+      qiblaTargetAngle: 277,
+      qiblaLocationName: '',
+      mosqueFilter: 'all',
+      mosqueRadius: 2000,
+      mosqueSearchQuery: '',
+      liveMosques: null,
+      mosqueLoading: false,
+      mosqueStatusMsg: '',
+      adhanAlerts: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }
+    };
+
+    let countdownTimer = null;
+    let toastTimer = null;
+    let audioCtx = null;
+
+    // Real HTML5 Audio element for Quran Recitation
+    const quranAudio = new Audio();
+    quranAudio.preload = 'none';
+    let audioFallbackUsed = false;
+
+    quranAudio.addEventListener('playing', () => {
+      state.audioStatus = 'playing';
+      if (state.activeTab === 'quran' && state.activeSurahId !== null) render();
+    });
+
+    quranAudio.addEventListener('ended', () => {
+      const surah = SURAHS.find(s => s.id === state.activeSurahId);
+      if (!surah) { stopAudio(); return; }
+      if (state.audioVerseIdx + 1 < surah.ayahs.length) {
+        state.audioVerseIdx += 1;
+        playCurrentVerseAudio();
+      } else {
+        state.audioStatus = 'idle';
+        state.audioVerseIdx = 0;
+        render();
+      }
+    });
+
+    quranAudio.addEventListener('error', () => {
+      if (state.audioStatus === 'idle') return;
+      const surah = SURAHS.find(s => s.id === state.activeSurahId);
+      if (!surah) return;
+      const verse = surah.ayahs[state.audioVerseIdx];
+      if (!audioFallbackUsed && verse && verse.gNum) {
+        audioFallbackUsed = true;
+        quranAudio.src = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${verse.gNum}.mp3`;
+        quranAudio.play().catch(() => {
+          stopAudio();
+          showToast(t('audio_error'));
+        });
+      } else {
+        stopAudio();
+        showToast(t('audio_error'));
+      }
+    });
+
+    function playCurrentVerseAudio() {
+      const surah = SURAHS.find(s => s.id === state.activeSurahId);
+      if (!surah) return;
+      const verse = surah.ayahs[state.audioVerseIdx];
+      if (!verse) return;
+
+      audioFallbackUsed = false;
+      state.audioStatus = 'loading';
+      render();
+
+      const sPad = String(surah.surahNum).padStart(3, '0');
+      const aPad = String(verse.num).padStart(3, '0');
+      quranAudio.src = `https://everyayah.com/data/Alafasy_128kbps/${sPad}${aPad}.mp3`;
+      const playPromise = quranAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Try CDN fallback immediately
+          if (!audioFallbackUsed && verse.gNum) {
+            audioFallbackUsed = true;
+            quranAudio.src = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${verse.gNum}.mp3`;
+            quranAudio.play().catch(() => {
+              stopAudio();
+              showToast(t('audio_error'));
+            });
+          } else {
+            stopAudio();
+            showToast(t('audio_error'));
+          }
+        });
+      }
+    }
+
+    function stopAudio() {
+      state.audioStatus = 'idle';
+      try {
+        quranAudio.pause();
+        quranAudio.currentTime = 0;
+      } catch (e) {}
+    }
+
+    // ===================== UTILITIES =====================
+    function t(key) {
+      return I18N[state.lang][key] || key;
+    }
+
+    function toBanglaDigits(str) {
+      if (state.lang !== 'bn') return String(str);
+      const map = { '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯' };
+      return String(str).replace(/[0-9]/g, d => map[d]);
+    }
+
+    function banglaDigitsAlways(str) {
+      const map = { '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯' };
+      return String(str).replace(/[0-9]/g, d => map[d]);
+    }
+
+    function normalizeSearch(str) {
+      const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+      return String(str || '').trim().toLowerCase().replace(/[০-৯]/g, d => bnToEn[d]);
+    }
+
+    function formatCurrency(num) {
+      const formatted = Math.max(0, Math.round(num)).toLocaleString('en-IN');
+      return '৳ ' + toBanglaDigits(formatted);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('toast-exit');
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('toast-enter');
+        el.classList.add('toast-exit');
+      }, 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(t('copied'))).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(t('copied'));
+    }
+
+    function playSoftClick(freq = 540, dur = 0.045) {
+      if (!state.tasbihSound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function getNextPrayerInfo() {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const nowSecs = now.getSeconds();
+      let next = PRAYERS.find(p => p.hour * 60 + p.min > nowMins);
+      let diffSecs = 0;
+      if (next) {
+        diffSecs = (next.hour * 60 + next.min) * 60 - (nowMins * 60 + nowSecs);
+      } else {
+        next = PRAYERS[0];
+        diffSecs = (24 * 60 + next.hour * 60 + next.min) * 60 - (nowMins * 60 + nowSecs);
+      }
+      const hrs = Math.floor(diffSecs / 3600);
+      const mins = Math.floor((diffSecs % 3600) / 60);
+      const secs = diffSecs % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return {
+        prayer: next,
+        countdown: `${toBanglaDigits(pad(hrs))}:${toBanglaDigits(pad(mins))}:${toBanglaDigits(pad(secs))}`
+      };
+    }
+
+    function getHabitCompletion() {
+      if (!state.habits.length) return { done: 0, total: 0, pct: 0 };
+      const done = state.habits.filter(h => h.done).length;
+      return { done, total: state.habits.length, pct: Math.round((done / state.habits.length) * 100) };
+    }
+
+    function formatTodayTriDateBadge() {
+      const hijri = getHijriDate(TODAY);
+      const bn = getBanglaDate(TODAY);
+      if (state.lang === 'bn') {
+        return `${banglaDigitsAlways(hijri.day)} ${hijri.monthBn} • ${banglaDigitsAlways(bn.day)} ${bn.monthBn}`;
+      }
+      return `${hijri.day} ${hijri.monthEn} • ${bn.day} ${bn.monthEn}`;
+    }
+
+    // ===================== RENDERERS =====================
+    function updateHeaderAndNav() {
+      document.documentElement.classList.toggle('dark', state.dark);
+      document.getElementById('brandTitle').textContent = t('brand');
+      document.getElementById('brandSubtitle').textContent = t('location');
+      document.getElementById('langToggleBtn').textContent = state.lang === 'bn' ? 'EN' : 'বাংলা';
+
+      const themeIcon = document.getElementById('themeIcon');
+      themeIcon.setAttribute('data-lucide', state.dark ? 'sun' : 'moon');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.dataset.tab;
+        const isActive = tab === state.activeTab;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('text-muted', !isActive);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+    }
+
+    function renderHome() {
+      const { prayer, countdown } = getNextPrayerInfo();
+      const ayah = DAILY_AYAHS[state.ayahIndex];
+      const prog = getHabitCompletion();
+      const ayahSaved = state.savedAyahs.has(ayah.id);
+
+      return `
+        <!-- Hero Prayer Countdown Card -->
+        <section class="hero-card rounded-[24px] p-4 text-white shadow-md">
+          <svg class="hero-pattern" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M200 12 C135 55 95 100 95 220 M200 12 C265 55 305 100 305 220 M200 45 C155 78 128 115 128 220 M200 45 C245 78 272 115 272 220" stroke="#E5CE9E" stroke-width="1.5" fill="none"/>
+            <circle cx="200" cy="40" r="22" stroke="#E5CE9E" stroke-width="1" fill="none"/>
+          </svg>
+
+          <div class="relative z-10 flex items-center justify-between gap-2 mb-3">
+            <button type="button" data-action="go-calendar" class="px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center gap-1 hover:opacity-90 transition" style="background: rgba(196, 164, 107, 0.28); color: #F5E6C8;">
+              <i data-lucide="calendar" class="w-3 h-3"></i>
+              <span>${formatTodayTriDateBadge()}</span>
+            </button>
+            <span class="text-[11px] opacity-85 flex items-center gap-1 shrink-0">
+              ${t('sehri')} ${toBanglaDigits('05:04')} • ${t('iftar')} ${toBanglaDigits('05:14')}
+            </span>
+          </div>
+
+          <div class="relative z-10 text-center my-2">
+            <p class="text-xs opacity-80">${t('next_prayer')}</p>
+            <h2 class="text-2xl font-bold tracking-tight mt-0.5">
+              ${state.lang === 'bn' ? prayer.bn : prayer.en} — ${toBanglaDigits(prayer.time)}
+            </h2>
+            <p class="text-sm font-medium mt-1" style="color: #F0DFBA;">
+              <span id="liveCountdown">${countdown}</span> ${t('remaining')}
+            </p>
+          </div>
+
+          <!-- 5 Daily Prayers Row -->
+          <div class="relative z-10 grid grid-cols-5 gap-1.5 mt-4 pt-3 border-t border-white/15">
+            ${PRAYERS.map(p => {
+              const isNext = p.id === prayer.id;
+              const alertOn = state.adhanAlerts[p.id];
+              return `
+                <button type="button" data-action="toggle-adhan" data-prayer="${p.id}"
+                  class="rounded-xl py-2 px-1 text-center transition ${isNext ? 'ring-1 ring-[#E5CE9E]' : 'hover:bg-white/10'}"
+                  style="${isNext ? 'background: rgba(196, 164, 107, 0.24);' : 'background: rgba(255,255,255,0.06);'}">
+                  <div class="text-[11px] font-semibold">${state.lang === 'bn' ? p.bn : p.en}</div>
+                  <div class="text-[10px] opacity-85 mt-0.5">${toBanglaDigits(p.time.replace(' AM','').replace(' PM',''))}</div>
+                  <div class="mt-1 flex justify-center">
+                    <i data-lucide="${alertOn ? 'bell' : 'bell-off'}" class="w-3 h-3 ${alertOn ? 'text-[#F0DFBA]' : 'opacity-45'}"></i>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- 4 Quick Action Tiles -->
+        <section class="grid grid-cols-4 gap-2.5">
+          ${[
+            { action: 'go-qibla', icon: 'compass', label: t('quick_qibla') },
+            { action: 'go-tasbih', icon: 'sparkles', label: t('quick_tasbih') },
+            { action: 'go-calendar', icon: 'calendar-days', label: t('quick_calendar') },
+            { action: 'go-zakat', icon: 'calculator', label: t('quick_zakat') }
+          ].map(item => `
+            <button type="button" data-action="${item.action}" class="surface-card rounded-2xl py-3 px-2 flex flex-col items-center justify-center gap-1.5 hover:-translate-y-0.5 active:scale-95">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--gold-soft); color: var(--primary);">
+                <i data-lucide="${item.icon}" class="w-5 h-5" style="${state.dark ? 'color: #D1B27A;' : ''}"></i>
+              </div>
+              <span class="text-xs font-medium">${item.label}</span>
+            </button>
+          `).join('')}
+        </section>
+
+        <!-- Today's Ibadah Progress Mini Card -->
+        <section class="surface-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-semibold">${t('today_ibadah')}</h3>
+              <p class="text-xs text-muted">${toBanglaDigits(prog.done)} / ${toBanglaDigits(prog.total)} • ${toBanglaDigits(prog.pct)}%</p>
+            </div>
+            <button type="button" data-action="go-tracker" class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+              ${t('view_tracker')}
+            </button>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden surface-subtle">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${prog.pct}%; background: linear-gradient(90deg, #3D6B59, #C4A46B);"></div>
+          </div>
+        </section>
+
+        <!-- Daily Ayah Card -->
+        <section class="surface-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+              ${t('daily_ayah')}
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="copy-daily-ayah" class="p-1.5 rounded-lg surface-subtle text-muted hover:opacity-80" aria-label="Copy Ayah">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-action="bookmark-daily-ayah" class="p-1.5 rounded-lg surface-subtle hover:opacity-80" aria-label="Bookmark Ayah">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5 ${ayahSaved ? 'fill-current text-[#C4A46B]' : 'text-muted'}"></i>
+              </button>
+            </div>
+          </div>
+          <p class="font-arabic text-xl text-right leading-loose pt-1">${ayah.ar}</p>
+          <p class="text-xs font-medium leading-relaxed" style="color: ${state.dark ? '#D1B27A' : '#3D6B59'};">${ayah.pron}</p>
+          <p class="text-[13px] leading-relaxed">${state.lang === 'bn' ? ayah.bn : ayah.en}</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-muted">${state.lang === 'bn' ? ayah.ref_bn : ayah.ref_en}</span>
+            <button type="button" data-action="next-ayah" class="text-xs font-semibold flex items-center gap-1" style="color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+              ${t('next_ayah')} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSurahListItems() {
+      const q = normalizeSearch(state.quranSearch);
+      const filtered = SURAHS.filter(s => {
+        const hay = normalizeSearch(`${s.id} ${s.surahNum} ${s.name_bn} ${s.name_en} ${s.name_ar} ${s.meaning_bn} ${s.aliases}`);
+        const matchSearch = !q || hay.includes(q);
+        const hasBookmark = s.ayahs.some(v => state.savedAyahs.has(`${s.id}:${v.num}`));
+        return matchSearch && (!state.quranBookmarkOnly || hasBookmark);
+      });
+
+      if (!filtered.length) {
+        return `<p class="text-center text-sm text-muted py-8">${t('no_results')}</p>`;
+      }
+
+      return filtered.map(s => `
+        <button type="button" data-action="open-surah" data-id="${s.id}" class="w-full surface-card rounded-2xl p-3.5 flex items-center justify-between hover:border-[#3D6B59] text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+              ${toBanglaDigits(s.surahNum)}
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm truncate">${state.lang === 'bn' ? s.name_bn : s.name_en}</div>
+              <div class="text-xs text-muted">${state.lang === 'bn' ? s.meaning_bn : s.meaning_en} • ${toBanglaDigits(s.totalAyahs)} ${t('verses')}</div>
+            </div>
+          </div>
+          <span class="font-arabic text-xl shrink-0 pl-2" style="color: ${state.dark ? '#D1B27A' : '#3D6B59'};">${s.name_ar}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderQuran() {
+      if (state.activeSurahId !== null) {
+        const surah = SURAHS.find(s => s.id === state.activeSurahId);
+        const isPlaying = state.audioStatus === 'playing';
+        const isLoading = state.audioStatus === 'loading';
+        const statusText = isLoading ? t('audio_loading') : (isPlaying ? t('audio_playing') : t('audio_paused'));
+
+        return `
+          <div class="space-y-3.5">
+            <!-- Reading Top Bar -->
+            <div class="hero-card rounded-2xl p-4 text-white">
+              <div class="flex items-center justify-between gap-1 mb-2">
+                <button type="button" data-action="close-surah" class="flex items-center gap-1 text-xs font-medium bg-white/15 px-2.5 py-1.5 rounded-full hover:bg-white/25">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i> ${t('back')}
+                </button>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-action="toggle-pron" class="px-2 h-7 rounded-lg text-[11px] font-medium transition ${state.showPronunciation ? 'bg-[#C4A46B] text-[#1C2621]' : 'bg-white/15 text-white'}">
+                    ${t('pronunciation_label')}
+                  </button>
+                  <button type="button" data-action="font-dec" class="w-7 h-7 rounded-lg bg-white/15 text-xs font-bold">A-</button>
+                  <button type="button" data-action="font-inc" class="w-7 h-7 rounded-lg bg-white/15 text-xs font-bold">A+</button>
+                  <button type="button" data-action="toggle-script" class="px-2 h-7 rounded-lg bg-white/15 text-[11px] font-medium">
+                    ${state.arabicScript === 'indopak' ? t('script_indopak') : t('script_uthmani')}
+                  </button>
+                </div>
+              </div>
+              <div class="text-center pt-1">
+                <p class="font-arabic text-2xl leading-snug" style="color: #F5E6C8;">${surah.name_ar}</p>
+                <h2 class="text-lg font-bold">${state.lang === 'bn' ? surah.name_bn : surah.name_en}</h2>
+                <p class="text-xs opacity-80">${state.lang === 'bn' ? surah.meaning_bn : surah.meaning_en} • ${toBanglaDigits(surah.totalAyahs)} ${t('verses')}</p>
+              </div>
+            </div>
+
+            <!-- Real Audio Player Bar -->
+            <div class="surface-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <button type="button" data-action="toggle-audio" class="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm active:scale-95 transition" style="background: #3D6B59;">
+                <i data-lucide="${isLoading ? 'loader-2' : (isPlaying ? 'pause' : 'play')}" class="w-4 h-4 ${isLoading ? 'animate-spin' : ''}"></i>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-semibold truncate">${t('reciter')}</div>
+                <div class="text-[11px] text-muted truncate">${statusText}</div>
+                <div class="flex items-center gap-1 mt-1 h-4">
+                  ${Array.from({ length: 18 }).map((_, i) => `
+                    <span class="wave-bar w-1 rounded-full ${isPlaying ? 'playing' : ''}"
+                      style="height: ${5 + ((i * 7) % 11)}px; background: ${i % 3 === 0 ? '#C4A46B' : '#3D6B59'}; animation-delay: ${(i * 0.08).toFixed(2)}s;"></span>
+                  `).join('')}
+                </div>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-1 rounded-lg surface-subtle shrink-0">
+                ${toBanglaDigits(state.audioVerseIdx + 1)}/${toBanglaDigits(surah.ayahs.length || surah.totalAyahs)}
+              </span>
+            </div>
+
+            <!-- Verses List -->
+            <div class="space-y-3">
+              ${state.surahLoading ? `
+                <div class="surface-card rounded-2xl p-8 text-center space-y-2">
+                  <div class="w-8 h-8 rounded-full border-2 border-[#3D6B59] border-t-transparent animate-spin mx-auto"></div>
+                  <p class="text-xs text-muted">${state.lang === 'bn' ? 'সম্পূর্ণ সূরা লোড হচ্ছে...' : 'Loading complete Surah...'}</p>
+                </div>
+              ` : state.surahError ? `
+                <div class="surface-card rounded-2xl p-6 text-center space-y-3">
+                  <p class="text-xs text-muted">${state.surahError}</p>
+                  <button type="button" data-action="retry-surah" class="px-4 py-2 rounded-xl text-xs font-semibold text-white" style="background:#3D6B59;">
+                    ${state.lang === 'bn' ? 'আবার চেষ্টা করুন' : 'Retry'}
+                  </button>
+                </div>
+              ` : surah.ayahs.map((v, idx) => {
+                const key = `${surah.id}:${v.num}`;
+                const isSaved = state.savedAyahs.has(key);
+                const isActiveVerse = state.audioStatus !== 'idle' && state.audioVerseIdx === idx;
+                return `
+                  <article class="surface-card rounded-2xl p-4 space-y-2.5 ${isActiveVerse ? 'ring-2 ring-[#C4A46B]' : ''}">
+                    <div class="flex items-center justify-between">
+                      <span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+                        ${toBanglaDigits(v.num)}
+                      </span>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" data-action="play-verse" data-idx="${idx}" class="p-1.5 rounded-lg surface-subtle" aria-label="Play Verse">
+                          <i data-lucide="${isActiveVerse && isPlaying ? 'pause' : 'volume-2'}" class="w-3.5 h-3.5" style="color: ${isActiveVerse ? '#C4A46B' : 'var(--text-muted)'};"></i>
+                        </button>
+                        <button type="button" data-action="copy-verse" data-surah="${surah.id}" data-num="${v.num}" class="p-1.5 rounded-lg surface-subtle text-muted">
+                          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" data-action="bookmark-verse" data-key="${key}" class="p-1.5 rounded-lg surface-subtle">
+                          <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current text-[#C4A46B]' : 'text-muted'}"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <p class="font-arabic ${state.arabicScript} text-right" style="font-size: ${state.arabicSize}px;">${v.ar}</p>
+                    ${state.showPronunciation ? `
+                      <p class="text-[13px] font-medium leading-relaxed px-2.5 py-1.5 rounded-xl surface-subtle" style="color: ${state.dark ? '#D1B27A' : '#2E5948'};">
+                        ${v.pron}
+                      </p>
+                    ` : ''}
+                    <p class="text-[13.5px] leading-relaxed text-muted">${state.lang === 'bn' ? v.bn : v.en}</p>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">${t('quran_title')} <span class="text-xs font-medium text-muted">(${toBanglaDigits(114)})</span></h2>
+            <div class="flex gap-1.5">
+              <button type="button" data-action="quran-filter-all" class="px-3 py-1 rounded-full text-xs font-medium ${!state.quranBookmarkOnly ? 'text-white' : 'surface-subtle text-muted'}" style="${!state.quranBookmarkOnly ? 'background:#3D6B59;' : ''}">
+                ${t('all_surahs')}
+              </button>
+              <button type="button" data-action="quran-filter-bm" class="px-3 py-1 rounded-full text-xs font-medium ${state.quranBookmarkOnly ? 'text-white' : 'surface-subtle text-muted'}" style="${state.quranBookmarkOnly ? 'background:#3D6B59;' : ''}">
+                ${t('bookmarks_only')}
+              </button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="quranSearchInput" type="search" value="${state.quranSearch}" placeholder="${t('quran_search')}"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm surface-card focus:outline-none focus:ring-2 focus:ring-[#3D6B59]" />
+          </div>
+
+          <div id="quranListContainer" class="space-y-2.5">
+            ${renderSurahListItems()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDuaListItems() {
+      if (state.duaSubTab === 'hadith' && state.hadithBook !== 'curated') {
+        if (state.hadithLoading) {
+          return `<div class="surface-card rounded-2xl p-8 text-center space-y-2"><div class="w-8 h-8 rounded-full border-2 border-[#3D6B59] border-t-transparent animate-spin mx-auto"></div><p class="text-xs text-muted">${state.lang === 'bn' ? 'সহিহ হাদিস লোড হচ্ছে...' : 'Loading Sahih Hadiths...'}</p></div>`;
+        }
+        if (state.hadithError) {
+          return `<div class="surface-card rounded-2xl p-6 text-center space-y-2"><p class="text-xs text-muted">${state.hadithError}</p><button type="button" data-action="retry-hadith" class="px-4 py-2 rounded-xl text-xs font-semibold text-white" style="background:#3D6B59;">${state.lang === 'bn' ? 'আবার চেষ্টা করুন' : 'Retry'}</button></div>`;
+        }
+      }
+
+      const list = state.duaSubTab === 'duas'
+        ? DUAS
+        : (state.hadithBook === 'curated' ? HADITHS : state.onlineHadiths);
+
+      const q = normalizeSearch(state.duaSearch);
+      const filtered = list.filter(item => {
+        const matchCat = state.duaCategory === 'all' || state.hadithBook !== 'curated' || item.cat === state.duaCategory;
+        const hay = normalizeSearch(`${item.title_bn} ${item.title_en} ${item.bn} ${item.en} ${item.pron || ''}`);
+        return matchCat && (!q || hay.includes(q));
+      });
+
+      if (!filtered.length) {
+        return `<p class="text-center text-sm text-muted py-8">${t('no_results')}</p>`;
+      }
+
+      return filtered.map(item => {
+        const saved = state.savedDuas.has(item.id);
+        return `
+          <article class="surface-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold">${state.lang === 'bn' ? item.title_bn : item.title_en}</h3>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="copy-dua" data-id="${item.id}" class="p-1.5 rounded-lg surface-subtle text-muted">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="fav-dua" data-id="${item.id}" class="p-1.5 rounded-lg surface-subtle">
+                  <i data-lucide="heart" class="w-3.5 h-3.5 ${saved ? 'fill-current text-[#C4A46B]' : 'text-muted'}"></i>
+                </button>
+              </div>
+            </div>
+            ${item.ar ? `<p class="font-arabic text-xl text-right leading-loose">${item.ar}</p>` : ''}
+            ${item.pron ? `<p class="text-xs font-medium leading-relaxed px-2.5 py-1.5 rounded-xl surface-subtle" style="color: ${state.dark ? '#D1B27A' : '#2E5948'};">${item.pron}</p>` : ''}
+            <p class="text-[13px] leading-relaxed text-muted">${state.lang === 'bn' ? item.bn : item.en}</p>
+            <div class="text-[11px] font-medium pt-0.5" style="color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+              ${state.lang === 'bn' ? item.ref_bn : item.ref_en}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderDuaHadith() {
+      const cats = state.duaSubTab === 'duas'
+        ? [
+            { id: 'all', label: `${t('cat_all')} (${toBanglaDigits(DUAS.length)})` },
+            { id: 'morning', label: t('cat_morning') },
+            { id: 'daily', label: t('cat_daily') },
+            { id: 'prayer', label: t('cat_prayer') },
+            { id: 'relief', label: state.lang === 'bn' ? 'বিপদ ও সুস্থতা' : 'Relief & Health' }
+          ]
+        : [
+            { id: 'all', label: `${t('cat_all')} (${toBanglaDigits(HADITHS.length)})` },
+            { id: 'akhlaq', label: t('cat_akhlaq') },
+            { id: 'prayer', label: t('cat_prayer') },
+            { id: 'ibadah', label: state.lang === 'bn' ? 'ইবাদত ও দান' : 'Worship & Charity' }
+          ];
+
+      return `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-2 p-1 rounded-2xl surface-subtle">
+            <button type="button" data-action="dua-sub" data-sub="duas" class="py-2 rounded-xl text-xs font-semibold transition ${state.duaSubTab === 'duas' ? 'text-white shadow-sm' : 'text-muted'}" style="${state.duaSubTab === 'duas' ? 'background:#3D6B59;' : ''}">
+              ${t('tab_duas')} (${toBanglaDigits(DUAS.length)})
+            </button>
+            <button type="button" data-action="dua-sub" data-sub="hadith" class="py-2 rounded-xl text-xs font-semibold transition ${state.duaSubTab === 'hadith' ? 'text-white shadow-sm' : 'text-muted'}" style="${state.duaSubTab === 'hadith' ? 'background:#3D6B59;' : ''}">
+              ${t('tab_hadith')}
+            </button>
+          </div>
+
+          ${state.duaSubTab === 'hadith' ? `
+            <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+              ${HADITH_BOOKS.map(b => `
+                <button type="button" data-action="select-hadith-book" data-book="${b.id}"
+                  class="px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition ${state.hadithBook === b.id ? 'text-white shadow-sm' : 'surface-card text-muted'}"
+                  style="${state.hadithBook === b.id ? 'background:#3D6B59;' : ''}">
+                  ${state.lang === 'bn' ? b.bn : b.en}
+                </button>
+              `).join('')}
+            </div>
+            ${state.hadithBook !== 'curated' ? `
+              <div class="flex items-center justify-between surface-subtle rounded-xl px-3 py-2 text-xs">
+                <span class="text-muted">${state.lang === 'bn' ? 'অধ্যায় নম্বর' : 'Chapter'}: <strong>${toBanglaDigits(state.hadithSection)}</strong></span>
+                <div class="flex gap-1.5">
+                  <button type="button" data-action="hadith-sec-prev" class="px-2.5 py-1 rounded-lg surface-card font-semibold">‹ ${state.lang === 'bn' ? 'আগের' : 'Prev'}</button>
+                  <button type="button" data-action="hadith-sec-next" class="px-2.5 py-1 rounded-lg surface-card font-semibold">${state.lang === 'bn' ? 'পরের' : 'Next'} ›</button>
+                </div>
+              </div>
+            ` : ''}
+          ` : ''}
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="duaSearchInput" type="search" value="${state.duaSearch}" placeholder="${t('dua_search')}"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm surface-card focus:outline-none focus:ring-2 focus:ring-[#3D6B59]" />
+          </div>
+
+          ${state.duaSubTab === 'duas' || state.hadithBook === 'curated' ? `
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              ${cats.map(c => `
+                <button type="button" data-action="dua-cat" data-cat="${c.id}"
+                  class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${state.duaCategory === c.id ? 'text-white' : 'surface-card text-muted'}"
+                  style="${state.duaCategory === c.id ? 'background:#3D6B59;' : ''}">
+                  ${c.label}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div id="duaListContainer" class="space-y-3">
+            ${renderDuaListItems()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIbadah() {
+      const subTabs = [
+        { id: 'tasbih', label: t('ibadah_tasbih') },
+        { id: 'qibla', label: t('ibadah_qibla') },
+        { id: 'tracker', label: t('ibadah_tracker') }
+      ];
+
+      let inner = '';
+
+      if (state.ibadahSubTab === 'tasbih') {
+        const dhikr = DHIKRS.find(d => d.id === state.tasbihDhikr);
+        const pct = Math.min(100, (state.tasbihCount / state.tasbihGoal) * 100);
+        const radius = 84;
+        const circumference = 2 * Math.PI * radius;
+        const dashOffset = circumference - (pct / 100) * circumference;
+
+        inner = `
+          <div class="surface-card rounded-3xl p-5 text-center space-y-4">
+            <div class="flex items-center justify-between text-xs text-muted">
+              <span>${t('cycles')}: <strong style="color: var(--text-main);">${toBanglaDigits(state.tasbihCycles)}</strong></span>
+              <div class="flex items-center gap-1">
+                ${[33, 99, 100].map(g => `
+                  <button type="button" data-action="set-tasbih-goal" data-goal="${g}"
+                    class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${state.tasbihGoal === g ? 'text-white' : 'surface-subtle text-muted'}"
+                    style="${state.tasbihGoal === g ? 'background:#3D6B59;' : ''}">
+                    ${toBanglaDigits(g)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <p class="font-arabic text-3xl leading-snug" style="color: ${state.dark ? '#D1B27A' : '#3D6B59'};">${dhikr.ar}</p>
+              <p class="text-sm font-bold mt-1">${state.lang === 'bn' ? dhikr.bn : dhikr.en}</p>
+              <p class="text-xs text-muted">${state.lang === 'bn' ? dhikr.meaning_bn : dhikr.meaning_en}</p>
+            </div>
+
+            <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+              <svg class="w-48 h-48 -rotate-90" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="${radius}" stroke="var(--border-color)" stroke-width="10" fill="none" />
+                <circle cx="100" cy="100" r="${radius}" stroke="#C4A46B" stroke-width="10" fill="none"
+                  stroke-linecap="round"
+                  stroke-dasharray="${circumference}"
+                  stroke-dashoffset="${dashOffset}"
+                  style="transition: stroke-dashoffset 0.25s ease;" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-4xl font-bold tracking-tight">${toBanglaDigits(state.tasbihCount)}</span>
+                <span class="text-xs text-muted">/ ${toBanglaDigits(state.tasbihGoal)}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-5 pt-1">
+              <button type="button" data-action="reset-tasbih" class="w-11 h-11 rounded-full surface-subtle flex items-center justify-center text-muted hover:opacity-80" aria-label="${t('reset')}">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+
+              <button id="tasbihTapBtn" type="button" data-action="inc-tasbih"
+                class="w-20 h-20 rounded-full text-white font-semibold shadow-lg flex flex-col items-center justify-center active:scale-95 transition relative"
+                style="background: linear-gradient(145deg, #3D6B59, #2A4C3F); border: 3px solid #C4A46B;">
+                <i data-lucide="plus" class="w-7 h-7"></i>
+              </button>
+
+              <button type="button" data-action="toggle-tasbih-sound" class="w-11 h-11 rounded-full surface-subtle flex items-center justify-center text-muted hover:opacity-80" aria-label="Sound Toggle">
+                <i data-lucide="${state.tasbihSound ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-muted">${t('tap_to_count')}</p>
+
+            <div class="flex flex-wrap justify-center gap-1.5 pt-2 border-t" style="border-color: var(--border-color);">
+              ${DHIKRS.map(d => `
+                <button type="button" data-action="select-dhikr" data-id="${d.id}"
+                  class="px-3 py-1.5 rounded-full text-xs font-medium transition ${state.tasbihDhikr === d.id ? 'text-white' : 'surface-subtle text-muted'}"
+                  style="${state.tasbihDhikr === d.id ? 'background:#3D6B59;' : ''}">
+                  ${state.lang === 'bn' ? d.bn : d.en}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.ibadahSubTab === 'qibla') {
+        const targetAngle = state.qiblaTargetAngle;
+        const diff = ((targetAngle - state.qiblaHeading + 540) % 360) - 180;
+        const aligned = Math.abs(diff) <= 6;
+
+        inner = `
+          <div class="surface-card rounded-3xl p-5 text-center space-y-4">
+            <div>
+              <h3 class="text-base font-bold">${t('qibla_title')}</h3>
+              <p class="text-xs text-muted mt-0.5">${state.qiblaLocationName ? `${state.qiblaLocationName} • ${toBanglaDigits(state.qiblaTargetAngle)}°` : t('qibla_dir')}</p>
+              <p class="text-[11px] text-muted mt-0.5">${state.lang === 'bn' ? 'কম্পাসটি আঙুল/মাউস দিয়ে ধরে ঘোরান অথবা লাইভ সেন্সর চালু করুন' : 'Drag the compass dial directly or enable live sensor'}</p>
+            </div>
+
+            <div class="relative w-56 h-56 mx-auto flex items-center justify-center">
+              <div id="qiblaOuterRing" class="w-52 h-52 rounded-full border-2 flex items-center justify-center relative transition-colors duration-200 cursor-grab active:cursor-grabbing select-none touch-none"
+                style="border-color: ${aligned ? '#C4A46B' : 'var(--border-color)'}; box-shadow: ${aligned ? '0 0 24px rgba(196,164,107,0.35)' : 'none'};">
+                <!-- Rotating Compass Dial & Qibla Needle -->
+                <div id="qiblaDial" class="absolute inset-0" style="transform: rotate(${-state.qiblaHeading}deg); transition: transform 0.12s linear;">
+                  <span class="absolute top-2 left-1/2 -translate-x-1/2 text-xs font-bold text-[#C4A46B]">N</span>
+                  <span class="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-semibold text-muted">S</span>
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted">E</span>
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted">W</span>
+                  <div class="absolute inset-0 flex items-start justify-center" style="transform: rotate(${targetAngle}deg);">
+                    <div class="flex flex-col items-center pt-4">
+                      <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs shadow-md" style="background: #1C2621; border: 1.5px solid #C4A46B; color: #E5CE9E;">🕋</div>
+                      <div class="w-1.5 h-16 rounded-full mt-0.5 shadow-sm" style="background: linear-gradient(180deg, #C4A46B, #3D6B59);"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="w-4 h-4 rounded-full z-10 shadow-sm" style="background: #3D6B59; border: 2px solid #C4A46B;"></div>
+              </div>
+              <div id="qiblaTopPointer" class="absolute -top-1 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[11px]" style="border-bottom-color: ${aligned ? '#C4A46B' : '#3D6B59'};"></div>
+            </div>
+
+            <div id="qiblaStatusBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
+              style="background: ${aligned ? 'rgba(61,107,89,0.2)' : 'var(--bg-subtle)'}; color: ${aligned ? (state.dark ? '#D1B27A' : '#3D6B59') : 'var(--text-muted)'};">
+              <span id="qiblaStatusText">${aligned ? '✓ ' + t('qibla_aligned') : t('qibla_turn')}</span>
+            </div>
+
+            <!-- Live Sensor & Quick Rotate Controls -->
+            <div class="flex items-center justify-center gap-2">
+              <button type="button" data-action="qibla-step" data-delta="-15" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85">
+                ↺ ${toBanglaDigits(15)}°
+              </button>
+              <button type="button" data-action="qibla-align" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white shadow-sm hover:opacity-90" style="background:#3D6B59;">
+                ${state.lang === 'bn' ? 'কিবলায় মিলান' : 'Align Qibla'}
+              </button>
+              <button type="button" data-action="qibla-step" data-delta="15" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85">
+                ${toBanglaDigits(15)}° ↻
+              </button>
+            </div>
+
+            <div class="pt-2.5 border-t space-y-2" style="border-color: var(--border-color);">
+              <div class="flex justify-between text-xs text-muted">
+                <span>${t('qibla_sim')}</span>
+                <span id="qiblaDegLabel" class="font-semibold">${toBanglaDigits(state.qiblaHeading)}°</span>
+              </div>
+              <input id="qiblaSlider" type="range" min="0" max="359" value="${state.qiblaHeading}"
+                class="w-full accent-[#3D6B59] cursor-pointer" />
+              <button type="button" data-action="toggle-qibla-sensor"
+                class="w-full py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${state.qiblaSensorActive ? 'text-white' : 'surface-subtle'}"
+                style="${state.qiblaSensorActive ? 'background:#3D6B59;' : ''}">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                ${state.qiblaSensorActive
+                  ? (state.lang === 'bn' ? 'লাইভ কম্পাস সেন্সর চালু আছে' : 'Live Compass Sensor Active')
+                  : (state.lang === 'bn' ? 'ফোনের লাইভ কম্পাস সেন্সর চালু করুন' : 'Enable Live Phone Compass')}
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        const prog = getHabitCompletion();
+        const weekDays = state.lang === 'bn'
+          ? ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'আজ']
+          : ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Today'];
+        const weekPcts = [71, 86, 71, 100, 86, 71, prog.pct];
+
+        inner = `
+          <div class="space-y-3.5">
+            <div class="surface-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold">${t('weekly_consistency')}</h3>
+                  <p class="text-xs text-muted">${toBanglaDigits(prog.done)} / ${toBanglaDigits(prog.total)} • ${toBanglaDigits(prog.pct)}%</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+                  ${toBanglaDigits(prog.pct)}%
+                </span>
+              </div>
+              <div class="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+                ${weekPcts.map((val, i) => `
+                  <div class="flex flex-col items-center gap-1 h-full justify-end">
+                    <div class="w-full rounded-t-lg transition-all duration-300"
+                      style="height: ${Math.max(12, val)}%; background: ${i === 6 ? '#C4A46B' : '#3D6B59'}; opacity: ${i === 6 ? '1' : '0.78'};"></div>
+                    <span class="text-[10px] ${i === 6 ? 'font-bold' : 'text-muted'}">${weekDays[i]}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              ${state.habits.map(h => `
+                <button type="button" data-action="toggle-habit" data-id="${h.id}"
+                  class="w-full surface-card rounded-2xl px-3.5 py-3 flex items-center justify-between text-left transition hover:border-[#3D6B59]">
+                  <span class="text-sm font-medium ${h.done ? 'line-through opacity-65' : ''}">
+                    ${state.lang === 'bn' ? h.bn : h.en}
+                  </span>
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center transition ${h.done ? 'text-white' : 'border'}"
+                    style="${h.done ? 'background:#3D6B59;' : 'border-color: var(--border-color);'}">
+                    ${h.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+
+            <form id="addHabitForm" class="flex gap-2">
+              <input id="newHabitInput" type="text" placeholder="${t('add_habit_placeholder')}"
+                class="flex-1 px-3.5 py-2.5 rounded-xl text-xs surface-card focus:outline-none focus:ring-2 focus:ring-[#3D6B59]" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-white shrink-0" style="background: #3D6B59;">
+                ${t('add_btn')}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-3 p-1 rounded-2xl surface-subtle">
+            ${subTabs.map(st => `
+              <button type="button" data-action="ibadah-sub" data-sub="${st.id}"
+                class="py-2 rounded-xl text-xs font-semibold transition ${state.ibadahSubTab === st.id ? 'text-white shadow-sm' : 'text-muted'}"
+                style="${state.ibadahSubTab === st.id ? 'background:#3D6B59;' : ''}">
+                ${st.label}
+              </button>
+            `).join('')}
+          </div>
+          ${inner}
+        </div>
+      `;
+    }
+
+    function renderTriCalendarSection() {
+      const sel = state.selectedDate;
+      const selBn = getBanglaDate(sel);
+      const selHijri = getHijriDate(sel);
+      const selDayName = state.lang === 'bn' ? WEEKDAYS_FULL_BN[sel.getDay()] : sel.toLocaleDateString('en-US', { weekday: 'long' });
+
+      const firstOfMonth = new Date(state.calYear, state.calMonth, 1);
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const startWeekday = firstOfMonth.getDay();
+
+      // Header month range for Bangla & Hijri
+      const lastOfMonth = new Date(state.calYear, state.calMonth, daysInMonth);
+      const bnStart = getBanglaDate(firstOfMonth);
+      const bnEnd = getBanglaDate(lastOfMonth);
+      const hjStart = getHijriDate(firstOfMonth);
+      const hjEnd = getHijriDate(lastOfMonth);
+
+      const enMonthLabel = state.lang === 'bn'
+        ? `${EN_MONTHS_BN[state.calMonth]} ${banglaDigitsAlways(state.calYear)}`
+        : `${EN_MONTHS_EN[state.calMonth]} ${state.calYear}`;
+
+      const bnRangeLabel = bnStart.monthIdx === bnEnd.monthIdx
+        ? (state.lang === 'bn' ? `${bnStart.monthBn} ${banglaDigitsAlways(bnStart.year)}` : `${bnStart.monthEn} ${bnStart.year}`)
+        : (state.lang === 'bn' ? `${bnStart.monthBn}–${bnEnd.monthBn} ${banglaDigitsAlways(bnEnd.year)}` : `${bnStart.monthEn}–${bnEnd.monthEn} ${bnEnd.year}`);
+
+      const hjRangeLabel = hjStart.monthIdx === hjEnd.monthIdx
+        ? (state.lang === 'bn' ? `${hjStart.monthBn} ${banglaDigitsAlways(hjStart.year)} হি.` : `${hjStart.monthEn} ${hjStart.year} AH`)
+        : (state.lang === 'bn' ? `${hjStart.monthBn}–${hjEnd.monthBn} ${banglaDigitsAlways(hjEnd.year)} হি.` : `${hjStart.monthEn}–${hjEnd.monthEn} ${hjEnd.year} AH`);
+
+      const weekdays = state.lang === 'bn' ? WEEKDAYS_BN : WEEKDAYS_EN;
+
+      const cells = [];
+      for (let i = 0; i < startWeekday; i++) {
+        cells.push(`<div class="h-12"></div>`);
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dObj = new Date(state.calYear, state.calMonth, day);
+        const bnD = getBanglaDate(dObj);
+        const hjD = getHijriDate(dObj);
+        const isToday = dObj.toDateString() === TODAY.toDateString();
+        const isSelected = dObj.toDateString() === sel.toDateString();
+        const isFriday = dObj.getDay() === 5;
+
+        cells.push(`
+          <button type="button" data-action="select-cal-day" data-day="${day}"
+            class="h-12 rounded-xl flex flex-col items-center justify-center leading-tight transition border ${isSelected ? 'text-white border-transparent shadow-sm' : (isToday ? 'border-[#C4A46B]' : 'border-transparent hover:surface-subtle')}"
+            style="${isSelected ? 'background:#3D6B59;' : ''}">
+            <span class="text-xs font-bold ${!isSelected && isFriday ? 'text-[#C4A46B]' : ''}">${toBanglaDigits(day)}</span>
+            <div class="flex items-center gap-1 text-[9px] mt-0.5 ${isSelected ? 'text-[#F5E6C8]' : 'text-muted'}">
+              <span>${banglaDigitsAlways(bnD.day)}</span>
+              <span>•</span>
+              <span style="${!isSelected ? `color:${state.dark ? '#D1B27A' : '#3D6B59'};` : ''}">${toBanglaDigits(hjD.day)}</span>
+            </div>
+          </button>
+        `);
+      }
+
+      return `
+        <section class="space-y-3.5">
+          <!-- Selected Day Tri-Date Summary Card -->
+          <div class="hero-card rounded-2xl p-4 text-white space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-medium opacity-85">${t('cal_selected')} • ${selDayName}</span>
+              <button type="button" data-action="cal-today" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 hover:bg-white/25">
+                ${t('cal_today_btn')}
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-0.5">
+              <div class="rounded-xl p-2 bg-white/10">
+                <div class="text-[10px] opacity-75">${t('cal_eng')}</div>
+                <div class="text-xs font-bold mt-0.5">${toBanglaDigits(sel.getDate())} ${state.lang === 'bn' ? EN_MONTHS_BN[sel.getMonth()] : EN_MONTHS_EN[sel.getMonth()].slice(0,3)}</div>
+                <div class="text-[10px] opacity-80">${toBanglaDigits(sel.getFullYear())}</div>
+              </div>
+              <div class="rounded-xl p-2 bg-white/10">
+                <div class="text-[10px] opacity-75">${t('cal_bn')}</div>
+                <div class="text-xs font-bold mt-0.5" style="color:#F5E6C8;">${banglaDigitsAlways(selBn.day)} ${state.lang === 'bn' ? selBn.monthBn : selBn.monthEn}</div>
+                <div class="text-[10px] opacity-80">${banglaDigitsAlways(selBn.year)} ${state.lang === 'bn' ? 'বঙ্গাব্দ' : 'BS'}</div>
+              </div>
+              <div class="rounded-xl p-2 bg-white/10">
+                <div class="text-[10px] opacity-75">${t('cal_ar')}</div>
+                <div class="text-xs font-bold mt-0.5" style="color:#F5E6C8;">${toBanglaDigits(selHijri.day)} ${state.lang === 'bn' ? selHijri.monthBn : selHijri.monthEn}</div>
+                <div class="text-[10px] opacity-80">${toBanglaDigits(selHijri.year)} ${state.lang === 'bn' ? 'হিজরি' : 'AH'}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Monthly Tri-Calendar Grid -->
+          <div class="surface-card rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <button type="button" data-action="cal-prev" class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center hover:opacity-80" aria-label="Previous Month">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <div class="text-center">
+                <div class="text-sm font-bold">${enMonthLabel}</div>
+                <div class="text-[11px] text-muted">${bnRangeLabel} • ${hjRangeLabel}</div>
+              </div>
+              <button type="button" data-action="cal-next" class="w-8 h-8 rounded-xl surface-subtle flex items-center justify-center hover:opacity-80" aria-label="Next Month">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex items-center justify-center gap-3 text-[10px] text-muted">
+              <span><strong style="color: var(--text-main);">${t('cal_eng')}</strong> (উপরে)</span>
+              <span>${t('cal_bn')} (বামে)</span>
+              <span style="color: ${state.dark ? '#D1B27A' : '#3D6B59'};">${t('cal_ar')} (ডানে)</span>
+            </div>
+
+            <!-- Weekdays -->
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-muted pt-1">
+              ${weekdays.map((w, i) => `<div class="${i === 5 ? 'text-[#C4A46B]' : ''}">${w}</div>`).join('')}
+            </div>
+
+            <!-- Days Grid -->
+            <div class="grid grid-cols-7 gap-1">
+              ${cells.join('')}
+            </div>
+          </div>
+
+          <!-- Upcoming Hijri Events -->
+          <div class="surface-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-bold">${t('hijri_events')}</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${HIJRI_EVENTS.map(ev => `
+                <div class="surface-subtle rounded-xl p-2.5">
+                  <div class="text-[11px] font-semibold" style="color: ${state.dark ? '#D1B27A' : '#3D6B59'};">${state.lang === 'bn' ? ev.date_bn : ev.date_en}</div>
+                  <div class="text-xs font-bold mt-0.5">${state.lang === 'bn' ? ev.title_bn : ev.title_en}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMore() {
+      const nisab = 95000;
+      const net = Math.max(0, (Number(state.zakatCash) || 0) + (Number(state.zakatGold) || 0) + (Number(state.zakatBiz) || 0) - (Number(state.zakatDebt) || 0));
+      const eligible = net >= nisab;
+      const due = eligible ? net * 0.025 : 0;
+      const mosques = state.mosqueFilter === 'women' ? MOSQUES.filter(m => m.women) : MOSQUES;
+
+      const subTabs = [
+        { id: 'calendar', label: t('more_tab_cal') },
+        { id: 'zakat', label: t('more_tab_zakat') },
+        { id: 'mosque', label: t('more_tab_mosque') }
+      ];
+
+      let body = '';
+      if (state.moreSubTab === 'calendar') {
+        body = renderTriCalendarSection();
+      } else if (state.moreSubTab === 'zakat') {
+        body = `
+          <section id="zakatSection" class="surface-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-bold">${t('zakat_title')}</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] text-muted block mb-1">${t('zakat_cash')}</label>
+                <input data-zakat="zakatCash" type="number" min="0" value="${state.zakatCash}" class="zakat-input w-full px-3 py-2 rounded-xl text-xs surface-subtle focus:outline-none focus:ring-1 focus:ring-[#3D6B59]" />
+              </div>
+              <div>
+                <label class="text-[11px] text-muted block mb-1">${t('zakat_gold')}</label>
+                <input data-zakat="zakatGold" type="number" min="0" value="${state.zakatGold}" class="zakat-input w-full px-3 py-2 rounded-xl text-xs surface-subtle focus:outline-none focus:ring-1 focus:ring-[#3D6B59]" />
+              </div>
+              <div>
+                <label class="text-[11px] text-muted block mb-1">${t('zakat_biz')}</label>
+                <input data-zakat="zakatBiz" type="number" min="0" value="${state.zakatBiz}" class="zakat-input w-full px-3 py-2 rounded-xl text-xs surface-subtle focus:outline-none focus:ring-1 focus:ring-[#3D6B59]" />
+              </div>
+              <div>
+                <label class="text-[11px] text-muted block mb-1">${t('zakat_debt')}</label>
+                <input data-zakat="zakatDebt" type="number" min="0" value="${state.zakatDebt}" class="zakat-input w-full px-3 py-2 rounded-xl text-xs surface-subtle focus:outline-none focus:ring-1 focus:ring-[#3D6B59]" />
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-3.5 text-white space-y-1.5" style="background: linear-gradient(135deg, #3D6B59, #2A4C3F);">
+              <div class="flex justify-between text-xs opacity-85">
+                <span>${t('zakat_net')}</span>
+                <span id="zakatNetVal">${formatCurrency(net)}</span>
+              </div>
+              <div class="flex justify-between text-xs opacity-85">
+                <span>${t('zakat_nisab')}</span>
+                <span>${formatCurrency(nisab)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-1.5 border-t border-white/15">
+                <span class="text-xs font-semibold">${t('zakat_due')}</span>
+                <span id="zakatDueVal" class="text-lg font-bold" style="color: #F5E6C8;">${formatCurrency(due)}</span>
+              </div>
+              <div id="zakatStatusVal" class="text-[11px] font-medium text-center pt-0.5" style="color: #F0DFBA;">
+                ${eligible ? t('zakat_eligible') : t('zakat_not_eligible')}
+              </div>
+            </div>
+          </section>
+        `;
+      } else {
+        body = `
+          <section id="mosqueSection" class="surface-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--gold-soft); color: ${state.dark ? '#D1B27A' : '#3D6B59'};">
+                  <i data-lucide="map-pin" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-sm font-bold">${t('mosque_title')}</h3>
+              </div>
+              <div class="flex gap-1">
+                ${[1000, 2000, 5000].map(r => `
+                  <button type="button" data-action="mosque-radius" data-rad="${r}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${state.mosqueRadius === r ? 'text-white' : 'surface-subtle text-muted'}" style="${state.mosqueRadius === r ? 'background:#3D6B59;' : ''}">
+                    ${toBanglaDigits(r / 1000)} ${state.lang === 'bn' ? 'কিমি' : 'km'}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Live GPS Tracking Button -->
+            <button type="button" data-action="locate-mosques"
+              class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.99] transition"
+              style="background: linear-gradient(135deg, #3D6B59, #2A4C3F);">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+              ${state.lang === 'bn' ? 'আমার লাইভ লোকেশন থেকে মসজিদ খুঁজুন' : 'Find Mosques Near My Live Location'}
+            </button>
+
+            <!-- Search Any Area Online -->
+            <form id="mosqueAreaForm" class="flex gap-1.5">
+              <input id="mosqueAreaInput" type="text" value="${state.mosqueSearchQuery}"
+                placeholder="${state.lang === 'bn' ? 'যেকোনো এলাকা লিখুন (যেমন: মিরপুর, চট্টগ্রাম, সিলেট)...' : 'Type any area (e.g. Uttara, Sylhet, London)...'}"
+                class="flex-1 px-3 py-2 rounded-xl text-xs surface-subtle focus:outline-none focus:ring-1 focus:ring-[#3D6B59]" />
+              <button type="submit" class="px-3 py-2 rounded-xl text-xs font-semibold text-white shrink-0" style="background:#3D6B59;">
+                ${state.lang === 'bn' ? 'খুঁজুন' : 'Search'}
+              </button>
+            </form>
+
+            ${state.mosqueStatusMsg ? `<p class="text-[11px] text-muted px-1">${state.mosqueStatusMsg}</p>` : ''}
+
+            ${state.mosqueLoading ? `
+              <div class="py-6 text-center space-y-2">
+                <div class="w-7 h-7 rounded-full border-2 border-[#3D6B59] border-t-transparent animate-spin mx-auto"></div>
+                <p class="text-xs text-muted">${state.lang === 'bn' ? 'অনলাইনে আশেপাশের মসজিদ খোঁজা হচ্ছে...' : 'Searching nearby mosques online...'}</p>
+              </div>
+            ` : `
+              ${!state.liveMosques ? `
+                <div class="flex gap-1">
+                  <button type="button" data-action="mosque-filter" data-val="all" class="px-2.5 py-1 rounded-full text-[11px] font-medium ${state.mosqueFilter === 'all' ? 'text-white' : 'surface-subtle text-muted'}" style="${state.mosqueFilter === 'all' ? 'background:#3D6B59;' : ''}">
+                    ${t('mosque_all')}
+                  </button>
+                  <button type="button" data-action="mosque-filter" data-val="women" class="px-2.5 py-1 rounded-full text-[11px] font-medium ${state.mosqueFilter === 'women' ? 'text-white' : 'surface-subtle text-muted'}" style="${state.mosqueFilter === 'women' ? 'background:#3D6B59;' : ''}">
+                    ${t('mosque_women')}
+                  </button>
+                </div>
+              ` : ''}
+              <div class="space-y-2">
+                ${(state.liveMosques || mosques).map(m => `
+                  <div class="surface-subtle rounded-xl p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate">${state.lang === 'bn' ? m.name_bn : m.name_en}</div>
+                      <div class="text-[11px] text-muted truncate">${state.lang === 'bn' ? m.area_bn : m.area_en} • ${state.lang === 'bn' ? m.dist_bn : m.dist_en}</div>
+                    </div>
+                    ${m.lat && m.lon ? `
+                      <a href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}" target="_blank" rel="noopener noreferrer"
+                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white shrink-0 flex items-center gap-1" style="background:#3D6B59;">
+                        <i data-lucide="map" class="w-3 h-3"></i> ${state.lang === 'bn' ? 'ম্যাপ' : 'Map'}
+                      </a>
+                    ` : `
+                      <span class="px-2 py-1 rounded-lg text-[11px] font-semibold surface-card shrink-0">
+                        ${toBanglaDigits(m.jamaat)}
+                      </span>
+                    `}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+        `;
+      }
+
+      return `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-3 p-1 rounded-2xl surface-subtle">
+            ${subTabs.map(st => `
+              <button type="button" data-action="more-sub" data-sub="${st.id}"
+                class="py-2 rounded-xl text-xs font-semibold transition ${state.moreSubTab === st.id ? 'text-white shadow-sm' : 'text-muted'}"
+                style="${state.moreSubTab === st.id ? 'background:#3D6B59;' : ''}">
+                ${st.label}
+              </button>
+            `).join('')}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    function render() {
+      updateHeaderAndNav();
+      const container = document.getElementById('mainContent');
+      if (state.activeTab === 'home') container.innerHTML = renderHome();
+      else if (state.activeTab === 'quran') container.innerHTML = renderQuran();
+      else if (state.activeTab === 'dua') container.innerHTML = renderDuaHadith();
+      else if (state.activeTab === 'ibadah') container.innerHTML = renderIbadah();
+      else container.innerHTML = renderMore();
+
+      if (window.lucide) lucide.createIcons();
+      attachDynamicListeners();
+    }
+
+    let lastQiblaAligned = false;
+
+    function updateQiblaVisuals() {
+      const targetAngle = state.qiblaTargetAngle;
+      const diff = ((targetAngle - state.qiblaHeading + 540) % 360) - 180;
+      const aligned = Math.abs(diff) <= 6;
+
+      const dial = document.getElementById('qiblaDial');
+      const ring = document.getElementById('qiblaOuterRing');
+      const ptr = document.getElementById('qiblaTopPointer');
+      const badge = document.getElementById('qiblaStatusBadge');
+      const statusText = document.getElementById('qiblaStatusText');
+      const degLabel = document.getElementById('qiblaDegLabel');
+      const slider = document.getElementById('qiblaSlider');
+
+      if (dial) dial.style.transform = `rotate(${-state.qiblaHeading}deg)`;
+      if (ring) {
+        ring.style.borderColor = aligned ? '#C4A46B' : 'var(--border-color)';
+        ring.style.boxShadow = aligned ? '0 0 24px rgba(196,164,107,0.35)' : 'none';
+      }
+      if (ptr) ptr.style.borderBottomColor = aligned ? '#C4A46B' : '#3D6B59';
+      if (badge) {
+        badge.style.background = aligned ? 'rgba(61,107,89,0.2)' : 'var(--bg-subtle)';
+        badge.style.color = aligned ? (state.dark ? '#D1B27A' : '#3D6B59') : 'var(--text-muted)';
+      }
+      if (statusText) statusText.textContent = aligned ? '✓ ' + t('qibla_aligned') : t('qibla_turn');
+      if (degLabel) degLabel.textContent = `${toBanglaDigits(Math.round(state.qiblaHeading))}°`;
+      if (slider && document.activeElement !== slider) slider.value = Math.round(state.qiblaHeading);
+
+      if (aligned && !lastQiblaAligned) {
+        playSoftClick(720, 0.08);
+      }
+      lastQiblaAligned = aligned;
+    }
+
+    function handleDeviceOrientation(e) {
+      if (!state.qiblaSensorActive) return;
+      let heading = null;
+      if (typeof e.webkitCompassHeading === 'number') {
+        heading = e.webkitCompassHeading;
+      } else if (typeof e.alpha === 'number') {
+        heading = (360 - e.alpha) % 360;
+      }
+      if (heading !== null && !Number.isNaN(heading)) {
+        state.qiblaHeading = Math.round((heading + 360) % 360);
+        if (state.activeTab === 'ibadah' && state.ibadahSubTab === 'qibla') {
+          updateQiblaVisuals();
+        }
+      }
+    }
+
+    async function toggleQiblaSensor() {
+      if (state.qiblaSensorActive) {
+        state.qiblaSensorActive = false;
+        window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+        window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+        render();
+        return;
+      }
+      if (typeof window.DeviceOrientationEvent === 'undefined') {
+        showToast(state.lang === 'bn' ? 'এই ডিভাইসে কম্পাস সেন্সর নেই — নিচের স্লাইডার ব্যবহার করুন' : 'No compass sensor on this device — use slider');
+        return;
+      }
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== 'granted') {
+            showToast(state.lang === 'bn' ? 'কম্পাস সেন্সরের অনুমতি পাওয়া যায়নি' : 'Compass permission denied');
+            return;
+          }
+        }
+        state.qiblaSensorActive = true;
+        window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+        showToast(state.lang === 'bn' ? 'লাইভ কম্পাস চালু হয়েছে (ডেস্কটপে স্লাইডার দিয়েও ঘোরানো যাবে)' : 'Live compass enabled');
+        render();
+      } catch (err) {
+        showToast(state.lang === 'bn' ? 'সেন্সর চালু করা যায়নি — স্লাইডার ব্যবহার করুন' : 'Sensor unavailable — use slider');
+      }
+    }
+
+    function calcQiblaBearing(lat, lon) {
+      const toRad = d => (d * Math.PI) / 180;
+      const toDeg = r => (r * 180) / Math.PI;
+      const kLat = toRad(21.4225);
+      const kLon = toRad(39.8262);
+      const uLat = toRad(lat);
+      const dLon = kLon - toRad(lon);
+      const y = Math.sin(dLon) * Math.cos(kLat);
+      const x = Math.cos(uLat) * Math.sin(kLat) - Math.sin(uLat) * Math.cos(kLat) * Math.cos(dLon);
+      return Math.round((toDeg(Math.atan2(y, x)) + 360) % 360);
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function fetchNearbyMosques(lat, lon, label = '') {
+      state.mosqueLoading = true;
+      state.mosqueStatusMsg = label
+        ? (state.lang === 'bn' ? `লোকেশন: ${label}` : `Location: ${label}`)
+        : '';
+      // Also update Qibla bearing accurately for this live location!
+      state.qiblaTargetAngle = calcQiblaBearing(lat, lon);
+      if (label) state.qiblaLocationName = label;
+      render();
+
+      try {
+        const radius = state.mosqueRadius;
+        const query = `[out:json][timeout:15];(node["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});way["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon}););out center 20;`;
+        const res = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query)
+        });
+        if (!res.ok) throw new Error('Overpass error');
+        const json = await res.json();
+        const found = (json.elements || []).map(el => {
+          const mLat = el.lat || el.center?.lat;
+          const mLon = el.lon || el.center?.lon;
+          if (!mLat || !mLon) return null;
+          const distM = Math.round(haversineMeters(lat, lon, mLat, mLon));
+          const distStrBn = distM >= 1000 ? `${banglaDigitsAlways((distM / 1000).toFixed(1))} কিমি` : `${banglaDigitsAlways(distM)} মি`;
+          const distStrEn = distM >= 1000 ? `${(distM / 1000).toFixed(1)} km` : `${distM} m`;
+          const nameBn = el.tags?.['name:bn'] || el.tags?.name || 'জামে মসজিদ';
+          const nameEn = el.tags?.['name:en'] || el.tags?.name || 'Local Mosque';
+          const addr = el.tags?.['addr:street'] || el.tags?.['addr:suburb'] || label || (state.lang === 'bn' ? 'নিকটস্থ এলাকা' : 'Nearby area');
+          return {
+            id: 'osm_' + el.id,
+            name_bn: nameBn,
+            name_en: nameEn,
+            area_bn: addr,
+            area_en: addr,
+            dist_bn: distStrBn,
+            dist_en: distStrEn,
+            distM,
+            lat: mLat,
+            lon: mLon
+          };
+        }).filter(Boolean).sort((a, b) => a.distM - b.distM).slice(0, 15);
+
+        state.mosqueLoading = false;
+        if (found.length) {
+          state.liveMosques = found;
+          state.mosqueStatusMsg = state.lang === 'bn'
+            ? `${label ? label + '-এর ' : ''}${toBanglaDigits(radius / 1000)} কিমির মধ্যে ${toBanglaDigits(found.length)}টি মসজিদ পাওয়া গেছে`
+            : `Found ${found.length} mosques within ${radius / 1000} km${label ? ' of ' + label : ''}`;
+        } else {
+          state.liveMosques = null;
+          state.mosqueStatusMsg = state.lang === 'bn'
+            ? 'এই দূরত্বে কোনো মসজিদ পাওয়া যায়নি—দূরত্ব ৫ কিমি বাড়িয়ে চেষ্টা করুন।'
+            : 'No mosques found in this radius — try 5 km.';
+        }
+        render();
+      } catch (err) {
+        state.mosqueLoading = false;
+        state.mosqueStatusMsg = state.lang === 'bn'
+          ? 'অনলাইন ম্যাপ সার্ভার ব্যস্ত আছে—কিছুক্ষণ পর আবার চেষ্টা করুন।'
+          : 'Online map server is busy — please try again shortly.';
+        render();
+      }
+    }
+
+    function locateUserMosques() {
+      if (!navigator.geolocation) {
+        showToast(state.lang === 'bn' ? 'এই ব্রাউজারে GPS নেই—নিচে এলাকার নাম লিখে খুঁজুন' : 'GPS unavailable—search area by name below');
+        return;
+      }
+      state.mosqueLoading = true;
+      state.mosqueStatusMsg = state.lang === 'bn' ? 'আপনার লাইভ লোকেশন শনাক্ত করা হচ্ছে...' : 'Detecting your live location...';
+      render();
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          fetchNearbyMosques(pos.coords.latitude, pos.coords.longitude, state.lang === 'bn' ? 'আপনার বর্তমান অবস্থান' : 'Your Live Location');
+        },
+        () => {
+          state.mosqueLoading = false;
+          state.mosqueStatusMsg = state.lang === 'bn'
+            ? 'লোকেশন অনুমতি পাওয়া যায়নি। নিচে যেকোনো এলাকার নাম (যেমন: মিরপুর, উত্তরা, সিলেট) লিখে অনলাইনে খুঁজুন।'
+            : 'Location permission unavailable. Type any area name below to search live online.';
+          render();
+        },
+        { enableHighAccuracy: true, timeout: 9000 }
+      );
+    }
+
+    async function searchMosquesByArea(areaName) {
+      state.mosqueLoading = true;
+      state.mosqueStatusMsg = state.lang === 'bn' ? `"${areaName}" এলাকা খোঁজা হচ্ছে...` : `Searching "${areaName}"...`;
+      render();
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(areaName)}`);
+        if (!res.ok) throw new Error('Geocode error');
+        const data = await res.json();
+        if (!data || !data.length) {
+          state.mosqueLoading = false;
+          state.mosqueStatusMsg = state.lang === 'bn' ? 'এলাকাটি খুঁজে পাওয়া যায়নি—আরেকটু স্পষ্ট নাম দিন।' : 'Area not found—try a clearer name.';
+          render();
+          return;
+        }
+        const lat = parseFloat(data[0].lat);
+        const lon = parseFloat(data[0].lon);
+        fetchNearbyMosques(lat, lon, areaName);
+      } catch (err) {
+        state.mosqueLoading = false;
+        state.mosqueStatusMsg = state.lang === 'bn' ? 'ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করুন।' : 'Please check internet connection and retry.';
+        render();
+      }
+    }
+
+    function attachDynamicListeners() {
+      // Smooth non-destructive live search for Quran (preserves Bengali IME composition!)
+      const qSearch = document.getElementById('quranSearchInput');
+      if (qSearch) {
+        qSearch.addEventListener('input', e => {
+          state.quranSearch = e.target.value;
+          const listEl = document.getElementById('quranListContainer');
+          if (listEl) listEl.innerHTML = renderSurahListItems();
+        });
+      }
+
+      // Smooth non-destructive live search for Dua & Hadith
+      const dSearch = document.getElementById('duaSearchInput');
+      if (dSearch) {
+        dSearch.addEventListener('input', e => {
+          state.duaSearch = e.target.value;
+          const listEl = document.getElementById('duaListContainer');
+          if (listEl) {
+            listEl.innerHTML = renderDuaListItems();
+            if (window.lucide) lucide.createIcons();
+          }
+        });
+      }
+
+      const qiblaSlider = document.getElementById('qiblaSlider');
+      if (qiblaSlider) {
+        qiblaSlider.addEventListener('input', e => {
+          state.qiblaHeading = Number(e.target.value);
+          updateQiblaVisuals();
+        });
+      }
+
+      const qiblaRing = document.getElementById('qiblaOuterRing');
+      if (qiblaRing) {
+        let dragging = false;
+        let startPointerAngle = 0;
+        let startHeading = 0;
+        const getAngle = (ev) => {
+          const rect = qiblaRing.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          return Math.atan2(ev.clientY - cy, ev.clientX - cx) * (180 / Math.PI);
+        };
+        qiblaRing.addEventListener('pointerdown', ev => {
+          dragging = true;
+          startPointerAngle = getAngle(ev);
+          startHeading = state.qiblaHeading;
+          try { qiblaRing.setPointerCapture(ev.pointerId); } catch (e) {}
+        });
+        qiblaRing.addEventListener('pointermove', ev => {
+          if (!dragging) return;
+          const delta = getAngle(ev) - startPointerAngle;
+          state.qiblaHeading = Math.round(((startHeading - delta) % 360 + 360) % 360);
+          updateQiblaVisuals();
+        });
+        const stopDrag = () => { dragging = false; };
+        qiblaRing.addEventListener('pointerup', stopDrag);
+        qiblaRing.addEventListener('pointercancel', stopDrag);
+      }
+
+      const mosqueForm = document.getElementById('mosqueAreaForm');
+      if (mosqueForm) {
+        mosqueForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = document.getElementById('mosqueAreaInput');
+          if (inp && inp.value.trim()) {
+            state.mosqueSearchQuery = inp.value.trim();
+            searchMosquesByArea(state.mosqueSearchQuery);
+          }
+        });
+      }
+
+      const habitForm = document.getElementById('addHabitForm');
+      if (habitForm) {
+        habitForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = document.getElementById('newHabitInput');
+          const val = inp.value.trim();
+          if (!val) return;
+          state.habits.push({ id: 'hab_' + Date.now(), bn: val, en: val, done: false });
+          render();
+        });
+      }
+
+      document.querySelectorAll('.zakat-input').forEach(inp => {
+        inp.addEventListener('input', e => {
+          state[e.target.dataset.zakat] = Number(e.target.value) || 0;
+          const nisab = 95000;
+          const net = Math.max(0, state.zakatCash + state.zakatGold + state.zakatBiz - state.zakatDebt);
+          const eligible = net >= nisab;
+          const due = eligible ? net * 0.025 : 0;
+          const netEl = document.getElementById('zakatNetVal');
+          const dueEl = document.getElementById('zakatDueVal');
+          const statusEl = document.getElementById('zakatStatusVal');
+          if (netEl) netEl.textContent = formatCurrency(net);
+          if (dueEl) dueEl.textContent = formatCurrency(due);
+          if (statusEl) statusEl.textContent = eligible ? t('zakat_eligible') : t('zakat_not_eligible');
+        });
+      });
+    }
+
+    // ===================== GLOBAL EVENT DELEGATION =====================
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'bn' ? 'en' : 'bn';
+      render();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.dark = !state.dark;
+      render();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopAudio();
+        state.activeTab = btn.dataset.tab;
+        if (state.activeTab !== 'quran') state.activeSurahId = null;
+        render();
+        document.getElementById('mainContent').scrollTop = 0;
+      });
+    });
+
+    document.getElementById('mainContent').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'toggle-adhan') {
+        const p = btn.dataset.prayer;
+        state.adhanAlerts[p] = !state.adhanAlerts[p];
+        showToast(state.adhanAlerts[p] ? t('adhan_on') : t('adhan_off'));
+        render();
+      } else if (action === 'go-qibla') {
+        state.activeTab = 'ibadah'; state.ibadahSubTab = 'qibla'; render();
+      } else if (action === 'go-tasbih') {
+        state.activeTab = 'ibadah'; state.ibadahSubTab = 'tasbih'; render();
+      } else if (action === 'go-tracker') {
+        state.activeTab = 'ibadah'; state.ibadahSubTab = 'tracker'; render();
+      } else if (action === 'go-calendar') {
+        state.activeTab = 'more'; state.moreSubTab = 'calendar'; render();
+      } else if (action === 'go-zakat') {
+        state.activeTab = 'more'; state.moreSubTab = 'zakat'; render();
+      } else if (action === 'go-mosque') {
+        state.activeTab = 'more'; state.moreSubTab = 'mosque'; render();
+      } else if (action === 'next-ayah') {
+        state.ayahIndex = (state.ayahIndex + 1) % DAILY_AYAHS.length;
+        render();
+      } else if (action === 'copy-daily-ayah') {
+        const a = DAILY_AYAHS[state.ayahIndex];
+        copyText(`${a.ar}\n${a.pron}\n${state.lang === 'bn' ? a.bn : a.en} (${state.lang === 'bn' ? a.ref_bn : a.ref_en})`);
+      } else if (action === 'bookmark-daily-ayah') {
+        const id = DAILY_AYAHS[state.ayahIndex].id;
+        if (state.savedAyahs.has(id)) { state.savedAyahs.delete(id); showToast(t('unbookmarked')); }
+        else { state.savedAyahs.add(id); showToast(t('bookmarked')); }
+        render();
+      } else if (action === 'quran-filter-all') {
+        state.quranBookmarkOnly = false; render();
+      } else if (action === 'quran-filter-bm') {
+        state.quranBookmarkOnly = true; render();
+      } else if (action === 'open-surah') {
+        state.activeSurahId = Number(btn.dataset.id);
+        state.audioVerseIdx = 0;
+        stopAudio();
+        document.getElementById('mainContent').scrollTop = 0;
+        loadSurahVerses(state.activeSurahId);
+      } else if (action === 'retry-surah') {
+        if (state.activeSurahId !== null) loadSurahVerses(state.activeSurahId);
+      } else if (action === 'close-surah') {
+        stopAudio();
+        state.activeSurahId = null;
+        render();
+      } else if (action === 'font-inc') {
+        state.arabicSize = Math.min(36, state.arabicSize + 2); render();
+      } else if (action === 'font-dec') {
+        state.arabicSize = Math.max(20, state.arabicSize - 2); render();
+      } else if (action === 'toggle-script') {
+        state.arabicScript = state.arabicScript === 'indopak' ? 'uthmani' : 'indopak'; render();
+      } else if (action === 'toggle-pron') {
+        state.showPronunciation = !state.showPronunciation; render();
+      } else if (action === 'toggle-audio') {
+        if (state.audioStatus === 'playing' || state.audioStatus === 'loading') {
+          stopAudio();
+          render();
+        } else {
+          playCurrentVerseAudio();
+        }
+      } else if (action === 'play-verse') {
+        const idx = Number(btn.dataset.idx);
+        if (state.audioStatus === 'playing' && state.audioVerseIdx === idx) {
+          stopAudio();
+          render();
+        } else {
+          state.audioVerseIdx = idx;
+          playCurrentVerseAudio();
+        }
+      } else if (action === 'copy-verse') {
+        const surah = SURAHS.find(s => s.id === Number(btn.dataset.surah));
+        const v = surah.ayahs.find(x => x.num === Number(btn.dataset.num));
+        copyText(`${v.ar}\n${v.pron}\n${state.lang === 'bn' ? v.bn : v.en}`);
+      } else if (action === 'bookmark-verse') {
+        const key = btn.dataset.key;
+        if (state.savedAyahs.has(key)) { state.savedAyahs.delete(key); showToast(t('unbookmarked')); }
+        else { state.savedAyahs.add(key); showToast(t('bookmarked')); }
+        render();
+      } else if (action === 'dua-sub') {
+        state.duaSubTab = btn.dataset.sub; state.duaCategory = 'all'; render();
+      } else if (action === 'dua-cat') {
+        state.duaCategory = btn.dataset.cat; render();
+      } else if (action === 'copy-dua') {
+        const list = state.duaSubTab === 'duas' ? DUAS : (state.hadithBook === 'curated' ? HADITHS : state.onlineHadiths);
+        const item = list.find(x => x.id === btn.dataset.id);
+        if (item) copyText(`${item.ar}\n${item.pron ? item.pron + '\n' : ''}${state.lang === 'bn' ? item.bn : item.en}`);
+      } else if (action === 'fav-dua') {
+        const id = btn.dataset.id;
+        if (state.savedDuas.has(id)) { state.savedDuas.delete(id); showToast(t('unbookmarked')); }
+        else { state.savedDuas.add(id); showToast(t('bookmarked')); }
+        render();
+      } else if (action === 'ibadah-sub') {
+        state.ibadahSubTab = btn.dataset.sub; render();
+      } else if (action === 'inc-tasbih') {
+        state.tasbihCount += 1;
+        if (state.tasbihCount >= state.tasbihGoal) {
+          state.tasbihCycles += 1;
+          state.tasbihCount = 0;
+          playSoftClick(740, 0.14);
+        } else {
+          playSoftClick(520, 0.04);
+        }
+        render();
+      } else if (action === 'reset-tasbih') {
+        state.tasbihCount = 0; render();
+      } else if (action === 'set-tasbih-goal') {
+        state.tasbihGoal = Number(btn.dataset.goal);
+        if (state.tasbihCount >= state.tasbihGoal) state.tasbihCount = 0;
+        render();
+      } else if (action === 'toggle-tasbih-sound') {
+        state.tasbihSound = !state.tasbihSound;
+        showToast(state.tasbihSound ? t('sound_on') : t('sound_off'));
+        render();
+      } else if (action === 'select-dhikr') {
+        state.tasbihDhikr = btn.dataset.id;
+        state.tasbihCount = 0;
+        render();
+      } else if (action === 'toggle-habit') {
+        const h = state.habits.find(x => x.id === btn.dataset.id);
+        if (h) { h.done = !h.done; playSoftClick(600, 0.05); }
+        render();
+      } else if (action === 'more-sub') {
+        state.moreSubTab = btn.dataset.sub; render();
+      } else if (action === 'cal-prev') {
+        state.calMonth -= 1;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+        render();
+      } else if (action === 'cal-next') {
+        state.calMonth += 1;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+        render();
+      } else if (action === 'cal-today') {
+        state.calYear = TODAY.getFullYear();
+        state.calMonth = TODAY.getMonth();
+        state.selectedDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+        render();
+      } else if (action === 'select-cal-day') {
+        const d = Number(btn.dataset.day);
+        state.selectedDate = new Date(state.calYear, state.calMonth, d);
+        render();
+      } else if (action === 'qibla-step') {
+        const delta = Number(btn.dataset.delta) || 0;
+        state.qiblaHeading = (state.qiblaHeading + delta + 360) % 360;
+        updateQiblaVisuals();
+      } else if (action === 'qibla-align') {
+        state.qiblaHeading = state.qiblaTargetAngle;
+        updateQiblaVisuals();
+      } else if (action === 'toggle-qibla-sensor') {
+        toggleQiblaSensor();
+      } else if (action === 'select-hadith-book') {
+        state.hadithBook = btn.dataset.book;
+        state.hadithSection = 1;
+        state.duaCategory = 'all';
+        loadOnlineHadithBook(state.hadithBook, state.hadithSection);
+      } else if (action === 'hadith-sec-prev') {
+        state.hadithSection = Math.max(1, state.hadithSection - 1);
+        loadOnlineHadithBook(state.hadithBook, state.hadithSection);
+      } else if (action === 'hadith-sec-next') {
+        state.hadithSection += 1;
+        loadOnlineHadithBook(state.hadithBook, state.hadithSection);
+      } else if (action === 'retry-hadith') {
+        loadOnlineHadithBook(state.hadithBook, state.hadithSection);
+      } else if (action === 'locate-mosques') {
+        locateUserMosques();
+      } else if (action === 'mosque-radius') {
+        state.mosqueRadius = Number(btn.dataset.rad) || 2000;
+        render();
+      } else if (action === 'mosque-filter') {
+        state.mosqueFilter = btn.dataset.val; render();
+      }
+    });
+
+    // Live Prayer Countdown Ticker
+    countdownTimer = setInterval(() => {
+      const el = document.getElementById('liveCountdown');
+      if (el && state.activeTab === 'home') {
+        el.textContent = getNextPrayerInfo().countdown;
+      }
+    }, 1000);
+
+    // Initial Render
+    render();
+
+    // Register Service Worker for Offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
